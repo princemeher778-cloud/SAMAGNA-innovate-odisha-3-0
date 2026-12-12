@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   BarChart3,
-  CheckCircle2,
   ClipboardList,
   HelpCircle,
   IndianRupee,
   Leaf,
   MapPin,
   Menu,
+  Minus,
   PackageCheck,
   PlusCircle,
   Search,
@@ -26,6 +26,7 @@ import { SamagnaLogo } from '@/components/ui/SamagnaLogo';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { Toast, ToastContainer } from '@/components/ui/Toast';
 
 type CommunitySection = 'records' | 'profile' | 'orders' | 'shg' | 'support';
 type InterfaceMode = 'standard' | 'easy';
@@ -194,6 +195,9 @@ const NAV_ITEMS: { id: CommunitySection; label: string; icon: LucideIcon }[] = [
   { id: 'support', label: 'Help & Support', icon: HelpCircle },
 ];
 
+const FIELD_CLASS =
+  'w-full min-h-[40px] px-3 py-2 text-sm rounded-lg border border-soft-border bg-white text-forest focus:outline-none focus:ring-2 focus:ring-terracotta/40';
+
 function statusVariant(status: CommunityBatchRecord['status']): 'success' | 'warning' | 'info' | 'neutral' {
   switch (status) {
     case 'Settled':
@@ -224,6 +228,37 @@ export function CommunityPortalView() {
   const [formCentre, setFormCentre] = useState('Phulbani Collection Centre');
   const [formWeight, setFormWeight] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!showRecordModal && !mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowRecordModal(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showRecordModal, mobileMenuOpen]);
+
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    },
+    []
+  );
+
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 4000);
+  };
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -261,6 +296,15 @@ export function CommunityPortalView() {
     }));
   }, [records]);
 
+  const previewWeight = parseFloat(formWeight);
+  const previewPayout =
+    Number.isFinite(previewWeight) && previewWeight > 0
+      ? Math.round(
+          previewWeight *
+            (MARKET_PRICES.find((p) => p.name === formProduce) ?? MARKET_PRICES[0]).mspPerKg
+        )
+      : null;
+
   const handleRecordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const weight = parseFloat(formWeight);
@@ -285,8 +329,7 @@ export function CommunityPortalView() {
     setFormCollector('');
     setFormWeight('');
     setShowRecordModal(false);
-    setToastMessage(`Batch ${newRecord.batchCode} recorded (${weight} kg ${formProduce}).`);
-    setTimeout(() => setToastMessage(null), 4000);
+    showToast(`Batch ${newRecord.batchCode} recorded — ${weight} kg ${formProduce}.`);
   };
 
   return (
@@ -303,7 +346,7 @@ export function CommunityPortalView() {
           <p className="px-3 text-[11px] font-semibold uppercase tracking-widest text-cream/50 mb-2">
             Community Portal
           </p>
-          <nav className="space-y-1">
+          <nav aria-label="Community portal sections" className="space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeSection === item.id;
@@ -312,9 +355,10 @@ export function CommunityPortalView() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveSection(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-terracotta ${
                     active
-                      ? 'bg-terracotta text-warm-white shadow-xs'
+                      ? 'bg-terracotta text-warm-white shadow-subtle'
                       : 'text-cream/80 hover:bg-white/10 hover:text-warm-white'
                   }`}
                 >
@@ -335,14 +379,15 @@ export function CommunityPortalView() {
             <button
               type="button"
               onClick={() => setMode((m) => (m === 'standard' ? 'easy' : 'standard'))}
-              className="w-full text-xs py-1.5 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-cream transition-colors"
+              aria-pressed={mode === 'easy'}
+              className="w-full text-xs min-h-[36px] px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-cream transition-colors focus-visible:outline-2 focus-visible:outline-terracotta"
             >
               Switch to {mode === 'standard' ? 'Easy Mode' : 'Standard Mode'}
             </button>
           </div>
           <Link
             href="/"
-            className="flex items-center gap-2 text-xs text-cream/70 hover:text-warm-white px-2 py-1"
+            className="flex items-center gap-2 text-xs text-cream/70 hover:text-warm-white px-2 min-h-[40px]"
           >
             <ArrowLeft size={14} />
             <span>Back to Samagna Home</span>
@@ -353,91 +398,116 @@ export function CommunityPortalView() {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-warm-white/90 backdrop-blur-md border-b border-mist-border px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 bg-warm-white/90 backdrop-blur-md border-b border-soft-border px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-mist-border text-forest hover:bg-cream"
+              className="lg:hidden inline-flex items-center justify-center h-11 w-11 shrink-0 rounded-lg border border-soft-border text-forest hover:bg-cream"
               aria-label="Open menu"
+              aria-expanded={mobileMenuOpen}
             >
               <Menu size={18} />
             </button>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="font-serif text-xl sm:text-2xl font-normal text-forest">
+                <h1 className="font-serif text-lg sm:text-2xl font-normal text-forest whitespace-nowrap">
                   Community Portal
                 </h1>
                 <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                   <Leaf size={12} /> All Odisha
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-moss">
+              <p className="hidden sm:block text-xs sm:text-sm text-charcoal truncate">
                 For forest produce collectors &amp; SHGs — record harvests, check MSP rates, and track settlements.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <Button
               variant="secondary"
               size="sm"
               onClick={() => setMode((m) => (m === 'standard' ? 'easy' : 'standard'))}
+              aria-pressed={mode === 'easy'}
               className="hidden sm:inline-flex"
             >
               <Sparkles size={14} className="mr-1.5 text-terracotta" />
               {mode === 'easy' ? 'Easy Mode On' : 'Easy Mode'}
             </Button>
             <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setMode((m) => (m === 'standard' ? 'easy' : 'standard'))}
+              aria-pressed={mode === 'easy'}
+              aria-label={mode === 'easy' ? 'Switch to standard mode' : 'Switch to easy mode'}
+              className="sm:hidden px-2.5"
+            >
+              <Sparkles size={15} className="text-terracotta" />
+            </Button>
+            <Button
               variant="primary"
               size="sm"
               onClick={() => setShowRecordModal(true)}
+              aria-label="Record produce"
+              className="px-2.5 sm:px-3"
             >
-              <PlusCircle size={15} className="mr-1.5" />
-              Record Produce
+              <PlusCircle size={15} className="sm:mr-1.5" />
+              <span className="hidden sm:inline">Record Produce</span>
             </Button>
           </div>
         </header>
 
         {/* Toast Notification */}
-        {toastMessage && (
-          <div className="mx-4 sm:mx-6 lg:mx-8 mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-              <span>{toastMessage}</span>
-            </div>
-            <button type="button" onClick={() => setToastMessage(null)} className="text-emerald-700 hover:text-emerald-950">
-              <X size={15} />
-            </button>
-          </div>
-        )}
+        <ToastContainer>
+          {toastMessage && (
+            <Toast
+              variant="success"
+              title={toastMessage}
+              onClose={() => setToastMessage(null)}
+              className="mx-4 mb-16 sm:mb-0"
+            />
+          )}
+        </ToastContainer>
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-24 lg:pb-10">
           {activeSection === 'records' && (
             <>
               {/* Summary KPIs */}
-              <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <Card className="p-4 bg-warm-white border border-mist-border">
-                  <p className="text-xs font-medium text-moss uppercase tracking-wider">Total Produce Recorded</p>
-                  <p className="mt-1.5 font-serif text-2xl text-forest">{totals.totalKg.toFixed(1)} kg</p>
-                  <p className="mt-1 text-xs text-moss">{records.length} active batches</p>
+              <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                <Card className="p-4 bg-warm-white border border-soft-border">
+                  <p className="text-[11px] sm:text-xs font-medium text-charcoal uppercase tracking-wider">
+                    Total Produce Recorded
+                  </p>
+                  <p className="mt-1.5 font-serif text-xl sm:text-2xl text-forest">
+                    {totals.totalKg.toFixed(1)} kg
+                  </p>
+                  <p className="mt-1 text-[11px] sm:text-xs text-charcoal">{records.length} active batches</p>
                 </Card>
-                <Card className="p-4 bg-warm-white border border-mist-border">
-                  <p className="text-xs font-medium text-moss uppercase tracking-wider">Estimated MSP Value</p>
-                  <p className="mt-1.5 font-serif text-2xl text-forest">
+                <Card className="p-4 bg-warm-white border border-soft-border">
+                  <p className="text-[11px] sm:text-xs font-medium text-charcoal uppercase tracking-wider">
+                    Estimated MSP Value
+                  </p>
+                  <p className="mt-1.5 font-serif text-xl sm:text-2xl text-forest">
                     ₹{totals.totalValue.toLocaleString('en-IN')}
                   </p>
-                  <p className="mt-1 text-xs text-emerald-700 font-medium">100% direct-to-account</p>
+                  <p className="mt-1 text-[11px] sm:text-xs text-emerald-700 font-medium">
+                    100% direct-to-account
+                  </p>
                 </Card>
-                <Card className="p-4 bg-warm-white border border-mist-border">
-                  <p className="text-xs font-medium text-moss uppercase tracking-wider">Verified / Settled</p>
-                  <p className="mt-1.5 font-serif text-2xl text-forest">{totals.settledCount}</p>
-                  <p className="mt-1 text-xs text-moss">Quality &amp; weight confirmed</p>
+                <Card className="p-4 bg-warm-white border border-soft-border">
+                  <p className="text-[11px] sm:text-xs font-medium text-charcoal uppercase tracking-wider">
+                    Verified / Settled
+                  </p>
+                  <p className="mt-1.5 font-serif text-xl sm:text-2xl text-forest">{totals.settledCount}</p>
+                  <p className="mt-1 text-[11px] sm:text-xs text-charcoal">Quality &amp; weight confirmed</p>
                 </Card>
-                <Card className="p-4 bg-warm-white border border-mist-border">
-                  <p className="text-xs font-medium text-moss uppercase tracking-wider">Participating SHGs</p>
-                  <p className="mt-1.5 font-serif text-2xl text-forest">{totals.uniqueShgs}</p>
-                  <p className="mt-1 text-xs text-moss">Across Odisha forest districts</p>
+                <Card className="p-4 bg-warm-white border border-soft-border">
+                  <p className="text-[11px] sm:text-xs font-medium text-charcoal uppercase tracking-wider">
+                    Participating SHGs
+                  </p>
+                  <p className="mt-1.5 font-serif text-xl sm:text-2xl text-forest">{totals.uniqueShgs}</p>
+                  <p className="mt-1 text-[11px] sm:text-xs text-charcoal">Across Odisha forest districts</p>
                 </Card>
               </section>
 
@@ -446,7 +516,7 @@ export function CommunityPortalView() {
                 <button
                   type="button"
                   onClick={() => setShowRecordModal(true)}
-                  className="flex items-center gap-2.5 p-3.5 rounded-xl bg-terracotta text-warm-white font-medium text-sm hover:opacity-95 transition-opacity text-left"
+                  className="flex items-center gap-2.5 p-3.5 min-h-[56px] rounded-xl bg-terracotta text-warm-white font-medium text-sm hover:opacity-95 transition-opacity text-left focus-visible:outline-2 focus-visible:outline-terracotta focus-visible:outline-offset-2"
                 >
                   <PlusCircle size={18} className="shrink-0" />
                   <span>Record New Harvest</span>
@@ -454,7 +524,7 @@ export function CommunityPortalView() {
                 <button
                   type="button"
                   onClick={() => document.getElementById('msp-rates-section')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="flex items-center gap-2.5 p-3.5 rounded-xl bg-warm-white border border-mist-border text-forest font-medium text-sm hover:bg-cream transition-colors text-left"
+                  className="flex items-center gap-2.5 p-3.5 min-h-[56px] rounded-xl bg-warm-white border border-soft-border text-forest font-medium text-sm hover:bg-cream transition-colors text-left focus-visible:outline-2 focus-visible:outline-terracotta"
                 >
                   <IndianRupee size={18} className="text-terracotta shrink-0" />
                   <span>Check MSP Rates</span>
@@ -462,7 +532,7 @@ export function CommunityPortalView() {
                 <button
                   type="button"
                   onClick={() => document.getElementById('batch-tracking-section')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="flex items-center gap-2.5 p-3.5 rounded-xl bg-warm-white border border-mist-border text-forest font-medium text-sm hover:bg-cream transition-colors text-left"
+                  className="flex items-center gap-2.5 p-3.5 min-h-[56px] rounded-xl bg-warm-white border border-soft-border text-forest font-medium text-sm hover:bg-cream transition-colors text-left focus-visible:outline-2 focus-visible:outline-terracotta"
                 >
                   <PackageCheck size={18} className="text-emerald-700 shrink-0" />
                   <span>Track My Batches</span>
@@ -470,69 +540,80 @@ export function CommunityPortalView() {
                 <button
                   type="button"
                   onClick={() => setActiveSection('shg')}
-                  className="flex items-center gap-2.5 p-3.5 rounded-xl bg-warm-white border border-mist-border text-forest font-medium text-sm hover:bg-cream transition-colors text-left"
+                  className="flex items-center gap-2.5 p-3.5 min-h-[56px] rounded-xl bg-warm-white border border-soft-border text-forest font-medium text-sm hover:bg-cream transition-colors text-left focus-visible:outline-2 focus-visible:outline-terracotta"
                 >
                   <UsersRound size={18} className="text-forest shrink-0" />
                   <span>SHG Settlements</span>
                 </button>
               </section>
 
-              {/* Batch Tracking Table */}
-              <section id="batch-tracking-section" className="space-y-3">
+              {/* Batch Tracking */}
+              <section id="batch-tracking-section" className="space-y-3 scroll-mt-20">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h2 className="font-serif text-xl text-forest">Recent Community Batches</h2>
-                    <p className="text-xs text-moss">Live weighment, verification, and settlement status</p>
+                    <p className="text-xs text-charcoal">
+                      Live weighment, verification, and settlement status
+                    </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative">
-                      <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-moss" />
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+                    <div className="relative w-full sm:w-64">
+                      <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-charcoal" />
                       <input
-                        type="text"
+                        type="search"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search batch, produce, SHG..."
-                        className="pl-8 pr-3 py-1.5 text-sm rounded-lg border border-mist-border bg-warm-white text-forest focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+                        aria-label="Search community batches"
+                        className="w-full min-h-[40px] pl-8 pr-3 py-1.5 text-sm rounded-lg border border-soft-border bg-warm-white text-forest focus:outline-none focus:ring-2 focus:ring-terracotta/40"
                       />
                     </div>
                     <select
                       value={selectedDistrict}
                       onChange={(e) => setSelectedDistrict(e.target.value)}
-                      className="px-3 py-1.5 text-sm rounded-lg border border-mist-border bg-warm-white text-forest focus:outline-none"
+                      aria-label="Filter by district"
+                      className="w-full sm:w-auto min-h-[40px] px-3 py-1.5 text-sm rounded-lg border border-soft-border bg-warm-white text-forest focus:outline-none focus:ring-2 focus:ring-terracotta/40"
                     >
                       <option value="All Districts">All Districts</option>
                       {ODISHA_DISTRICTS.map((d) => (
-                        <option key={d} value={d}>{d}</option>
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
                       ))}
                     </select>
                   </div>
                 </div>
 
-                <Card className="overflow-hidden bg-warm-white border border-mist-border">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-cream/70 border-b border-mist-border text-xs uppercase text-moss">
+                <Card className="overflow-hidden bg-warm-white border border-soft-border" padding="none">
+                  {/* Desktop table */}
+                  <div className="hidden sm:block overflow-x-auto">
+                    <table className="w-full min-w-[720px] text-left text-sm">
+                      <thead className="bg-cream/70 border-b border-soft-border text-xs uppercase text-charcoal">
                         <tr>
-                          <th className="px-4 py-3 font-semibold">Batch</th>
-                          <th className="px-4 py-3 font-semibold">Produce</th>
-                          <th className="px-4 py-3 font-semibold">Collector / SHG</th>
-                          {mode === 'standard' && <th className="px-4 py-3 font-semibold">District &amp; Centre</th>}
-                          <th className="px-4 py-3 font-semibold text-right">Weight</th>
-                          <th className="px-4 py-3 font-semibold text-right">MSP Value</th>
-                          <th className="px-4 py-3 font-semibold">Status</th>
+                          <th scope="col" className="px-4 py-3 font-semibold">Batch</th>
+                          <th scope="col" className="px-4 py-3 font-semibold">Produce</th>
+                          <th scope="col" className="px-4 py-3 font-semibold">Collector / SHG</th>
+                          {mode === 'standard' && (
+                            <th scope="col" className="px-4 py-3 font-semibold">District &amp; Centre</th>
+                          )}
+                          <th scope="col" className="px-4 py-3 font-semibold text-right">Weight</th>
+                          <th scope="col" className="px-4 py-3 font-semibold text-right">MSP Value</th>
+                          <th scope="col" className="px-4 py-3 font-semibold">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-mist-border">
+                      <tbody className="divide-y divide-soft-border">
                         {filteredRecords.map((rec) => (
                           <tr key={rec.id} className="hover:bg-cream/40 transition-colors">
                             <td className="px-4 py-3 font-mono text-xs font-semibold text-forest">
                               {rec.batchCode}
-                              <div className="font-sans font-normal text-[11px] text-moss">{rec.recordedAt}</div>
+                              <div className="font-sans font-normal text-[11px] text-charcoal">
+                                {rec.recordedAt}
+                              </div>
                             </td>
                             <td className="px-4 py-3 font-medium text-forest">{rec.produce}</td>
                             <td className="px-4 py-3">
                               <div className="font-medium text-forest">{rec.collectorName}</div>
-                              <div className="text-xs text-moss">{rec.shgName}</div>
+                              <div className="text-xs text-charcoal">{rec.shgName}</div>
                             </td>
                             {mode === 'standard' && (
                               <td className="px-4 py-3">
@@ -540,11 +621,13 @@ export function CommunityPortalView() {
                                   <MapPin size={12} className="text-terracotta shrink-0" />
                                   <span>{rec.district}</span>
                                 </div>
-                                <div className="text-xs text-moss">{rec.centre}</div>
+                                <div className="text-xs text-charcoal">{rec.centre}</div>
                               </td>
                             )}
-                            <td className="px-4 py-3 text-right font-medium">{rec.weightKg.toFixed(1)} kg</td>
-                            <td className="px-4 py-3 text-right font-medium">
+                            <td className="px-4 py-3 text-right font-medium tabular-nums">
+                              {rec.weightKg.toFixed(1)} kg
+                            </td>
+                            <td className="px-4 py-3 text-right font-medium tabular-nums">
                               ₹{(rec.weightKg * rec.ratePerKg).toLocaleString('en-IN')}
                             </td>
                             <td className="px-4 py-3">
@@ -554,47 +637,115 @@ export function CommunityPortalView() {
                         ))}
                         {filteredRecords.length === 0 && (
                           <tr>
-                            <td colSpan={7} className="px-4 py-8 text-center text-sm text-moss">
-                              No matching community batches found.
+                            <td colSpan={mode === 'standard' ? 7 : 6} className="px-4 py-10 text-center text-sm text-charcoal">
+                              <p>No matching community batches found.</p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSearchQuery('');
+                                  setSelectedDistrict('All Districts');
+                                }}
+                                className="mt-2 text-xs font-semibold text-terracotta hover:text-terracotta-deep underline underline-offset-2"
+                              >
+                                Clear search and filters
+                              </button>
                             </td>
                           </tr>
                         )}
                       </tbody>
                     </table>
                   </div>
+
+                  {/* Mobile cards */}
+                  <ul className="sm:hidden divide-y divide-soft-border">
+                    {filteredRecords.map((rec) => (
+                      <li key={rec.id} className="p-4 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-semibold text-forest">{rec.batchCode}</span>
+                          <StatusBadge variant={statusVariant(rec.status)}>{rec.status}</StatusBadge>
+                        </div>
+                        <p className="text-sm font-medium text-forest">{rec.produce}</p>
+                        <div className="flex items-center justify-between gap-2 text-xs text-charcoal">
+                          <span className="truncate">
+                            {rec.collectorName} · {rec.shgName}
+                          </span>
+                          <span className="shrink-0 font-medium text-forest">{rec.weightKg.toFixed(1)} kg</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="inline-flex items-center gap-1 text-charcoal">
+                            <MapPin size={12} className="text-terracotta shrink-0" />
+                            {rec.district}
+                          </span>
+                          <span className="shrink-0 font-semibold text-forest tabular-nums">
+                            ₹{(rec.weightKg * rec.ratePerKg).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-charcoal/80">{rec.recordedAt}</p>
+                      </li>
+                    ))}
+                    {filteredRecords.length === 0 && (
+                      <li className="p-6 text-center text-sm text-charcoal">
+                        <p>No matching community batches found.</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery('');
+                            setSelectedDistrict('All Districts');
+                          }}
+                          className="mt-2 text-xs font-semibold text-terracotta hover:text-terracotta-deep underline underline-offset-2"
+                        >
+                          Clear search and filters
+                        </button>
+                      </li>
+                    )}
+                  </ul>
+                  <p className="hidden sm:block lg:hidden px-4 py-2 text-[11px] text-charcoal border-t border-soft-border bg-cream/50">
+                    Swipe sideways to see all columns.
+                  </p>
                 </Card>
               </section>
 
               {/* Market & MSP Price Reference + Analytics */}
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                <section id="msp-rates-section" className="xl:col-span-2 space-y-3">
+                <section id="msp-rates-section" className="xl:col-span-2 space-y-3 scroll-mt-20">
                   <div>
                     <h2 className="font-serif text-xl text-forest">Odisha MSP &amp; Market Price Reference</h2>
-                    <p className="text-xs text-moss">Transparent floor rates across forest produce</p>
+                    <p className="text-xs text-charcoal">Transparent floor rates across forest produce</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {MARKET_PRICES.map((item) => (
-                      <Card key={item.id} className="p-4 bg-warm-white border border-mist-border flex flex-col justify-between">
+                      <Card
+                        key={item.id}
+                        className="p-4 bg-warm-white border border-soft-border flex flex-col justify-between"
+                      >
                         <div className="flex items-start justify-between gap-2">
-                          <div>
+                          <div className="min-w-0">
                             <h3 className="font-medium text-forest">{item.name}</h3>
-                            <p className="text-xs text-moss">{item.odiaName}</p>
+                            <p className="text-xs text-charcoal font-odia">{item.odiaName}</p>
                           </div>
-                          <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-cream text-forest">
-                            <TrendingUp size={12} className="text-emerald-600" />
+                          <span
+                            className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                              item.trend === 'up'
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                                : 'bg-cream border-soft-border text-charcoal'
+                            }`}
+                          >
+                            {item.trend === 'up' ? <TrendingUp size={12} /> : <Minus size={12} />}
                             {item.trend === 'up' ? 'High Demand' : 'Stable'}
                           </span>
                         </div>
-                        <div className="mt-3 pt-3 border-t border-mist-border flex items-baseline justify-between">
+                        <div className="mt-3 pt-3 border-t border-soft-border flex items-baseline justify-between gap-2">
                           <div>
-                            <span className="text-xs text-moss">MSP Floor: </span>
-                            <span className="font-serif text-lg text-forest">₹{item.mspPerKg}/{item.unit}</span>
+                            <span className="text-xs text-charcoal">MSP Floor: </span>
+                            <span className="font-serif text-lg text-forest">
+                              ₹{item.mspPerKg}/{item.unit}
+                            </span>
                           </div>
-                          <div className="text-xs text-moss">
+                          <div className="text-xs text-charcoal">
                             Avg Market: <span className="font-medium text-forest">₹{item.marketAvgPerKg}</span>
                           </div>
                         </div>
-                        <p className="mt-1.5 text-[11px] text-moss">{item.gradeNote}</p>
+                        <p className="mt-1.5 text-[11px] text-charcoal">{item.gradeNote}</p>
                       </Card>
                     ))}
                   </div>
@@ -607,14 +758,14 @@ export function CommunityPortalView() {
                         <BarChart3 size={18} className="text-terracotta" />
                         <span>Produce Breakdown</span>
                       </h2>
-                      <p className="text-xs text-moss">Recorded volume by produce type</p>
+                      <p className="text-xs text-charcoal">Recorded volume by produce type</p>
                     </div>
-                    <Card className="p-4 bg-warm-white border border-mist-border space-y-3.5">
+                    <Card className="p-4 bg-warm-white border border-soft-border space-y-3.5">
                       {analyticsByProduce.map((item) => (
                         <div key={item.name} className="space-y-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-medium text-forest">{item.name}</span>
-                            <span className="text-moss">{item.kg.toFixed(1)} kg</span>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-medium text-forest truncate">{item.name}</span>
+                            <span className="shrink-0 text-charcoal tabular-nums">{item.kg.toFixed(1)} kg</span>
                           </div>
                           <div className="h-2 w-full rounded-full bg-cream overflow-hidden">
                             <div
@@ -632,49 +783,51 @@ export function CommunityPortalView() {
           )}
 
           {activeSection === 'orders' && (
-            <Card className="p-6 bg-warm-white border border-mist-border space-y-4">
+            <Card className="p-6 bg-warm-white border border-soft-border space-y-4">
               <h2 className="font-serif text-xl text-forest">Orders &amp; Dispatch</h2>
-              <p className="text-sm text-moss">
+              <p className="text-sm text-charcoal">
                 Active procurement requests from regional collection centres and verified buyers across Odisha.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-cream/60 border border-mist-border space-y-1.5">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-cream/60 border border-soft-border space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold">ORD-OD-8821</span>
                     <StatusBadge variant="info">Open Request</StatusBadge>
                   </div>
                   <p className="font-medium text-forest">Wild Forest Honey — 250 kg</p>
-                  <p className="text-xs text-moss">Destination: Bhubaneswar Central Processing Unit • ₹340/kg</p>
+                  <p className="text-xs text-charcoal">
+                    Destination: Bhubaneswar Central Processing Unit • ₹340/kg
+                  </p>
                 </div>
-                <div className="p-4 rounded-xl bg-cream/60 border border-mist-border space-y-1.5">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-cream/60 border border-soft-border space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold">ORD-OD-8814</span>
                     <StatusBadge variant="success">Dispatch Scheduled</StatusBadge>
                   </div>
                   <p className="font-medium text-forest">Sal Seeds (Cleaned) — 500 kg</p>
-                  <p className="text-xs text-moss">Destination: Koraput Regional Depot • ₹47/kg</p>
+                  <p className="text-xs text-charcoal">Destination: Koraput Regional Depot • ₹47/kg</p>
                 </div>
               </div>
             </Card>
           )}
 
           {activeSection === 'shg' && (
-            <Card className="p-6 bg-warm-white border border-mist-border space-y-4">
+            <Card className="p-6 bg-warm-white border border-soft-border space-y-4">
               <h2 className="font-serif text-xl text-forest">SHG &amp; Payment Details</h2>
-              <p className="text-sm text-moss">
+              <p className="text-sm text-charcoal">
                 Direct-to-account MSP settlements with zero intermediary deductions.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-cream/60 border border-mist-border">
-                  <p className="text-xs text-moss">Primary SHG</p>
+                <div className="p-4 rounded-xl bg-cream/60 border border-soft-border">
+                  <p className="text-xs text-charcoal">Primary SHG</p>
                   <p className="font-medium text-forest mt-0.5">Maa Tarini SHG</p>
                 </div>
-                <div className="p-4 rounded-xl bg-cream/60 border border-mist-border">
-                  <p className="text-xs text-moss">Settlement Mode</p>
+                <div className="p-4 rounded-xl bg-cream/60 border border-soft-border">
+                  <p className="text-xs text-charcoal">Settlement Mode</p>
                   <p className="font-medium text-forest mt-0.5">Direct Bank Transfer (DBT)</p>
                 </div>
-                <div className="p-4 rounded-xl bg-cream/60 border border-mist-border">
-                  <p className="text-xs text-moss">Last Payout</p>
+                <div className="p-4 rounded-xl bg-cream/60 border border-soft-border">
+                  <p className="text-xs text-charcoal">Last Payout</p>
                   <p className="font-medium text-emerald-700 mt-0.5">₹13,600 • Settled</p>
                 </div>
               </div>
@@ -682,21 +835,22 @@ export function CommunityPortalView() {
           )}
 
           {activeSection === 'profile' && (
-            <Card className="p-6 bg-warm-white border border-mist-border space-y-4 max-w-2xl">
+            <Card className="p-6 bg-warm-white border border-soft-border space-y-4 max-w-2xl">
               <h2 className="font-serif text-xl text-forest">Collector Profile &amp; Interface Mode</h2>
               <div className="space-y-3 text-sm">
-                <div className="flex items-center justify-between py-2 border-b border-mist-border">
-                  <span className="text-moss">Interface Mode</span>
+                <div className="flex items-center justify-between gap-3 py-2 border-b border-soft-border">
+                  <span className="text-charcoal">Interface Mode</span>
                   <Button
                     variant="secondary"
                     size="sm"
                     onClick={() => setMode((m) => (m === 'standard' ? 'easy' : 'standard'))}
+                    aria-pressed={mode === 'easy'}
                   >
                     {mode === 'standard' ? 'Standard (Full Analytics)' : 'Easy Mode (Simplified)'}
                   </Button>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-mist-border">
-                  <span className="text-moss">Operating Region</span>
+                <div className="flex items-center justify-between gap-3 py-2 border-b border-soft-border">
+                  <span className="text-charcoal">Operating Region</span>
                   <span className="font-medium text-forest">All Odisha Forest Districts</span>
                 </div>
               </div>
@@ -704,10 +858,11 @@ export function CommunityPortalView() {
           )}
 
           {activeSection === 'support' && (
-            <Card className="p-6 bg-warm-white border border-mist-border space-y-4 max-w-2xl">
+            <Card className="p-6 bg-warm-white border border-soft-border space-y-4 max-w-2xl">
               <h2 className="font-serif text-xl text-forest">Help &amp; Support</h2>
-              <p className="text-sm text-moss">
-                Need help with digital weighment, moisture grading, or MSP settlement? Contact your nearest Collection Centre facilitator or use the Samagna Assistant.
+              <p className="text-sm text-charcoal">
+                Need help with digital weighment, moisture grading, or MSP settlement? Contact your nearest
+                Collection Centre facilitator or use the Samagna Assistant.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link href="/verify">
@@ -723,8 +878,11 @@ export function CommunityPortalView() {
       </div>
 
       {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-warm-white border-t border-mist-border flex items-center justify-around py-2 px-1">
-        {NAV_ITEMS.slice(0, 4).map((item) => {
+      <nav
+        aria-label="Community portal sections"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-warm-white border-t border-soft-border flex items-stretch justify-around px-1 pb-[env(safe-area-inset-bottom)]"
+      >
+        {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeSection === item.id;
           return (
@@ -732,11 +890,12 @@ export function CommunityPortalView() {
               key={item.id}
               type="button"
               onClick={() => setActiveSection(item.id)}
-              className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium ${
-                active ? 'text-terracotta' : 'text-moss'
+              aria-current={active ? 'page' : undefined}
+              className={`flex flex-1 flex-col items-center justify-center gap-1 min-h-[56px] py-2 px-1 rounded-lg text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-terracotta ${
+                active ? 'text-terracotta' : 'text-charcoal hover:text-forest'
               }`}
             >
-              <Icon size={18} />
+              <Icon size={18} strokeWidth={active ? 2.2 : 1.8} />
               <span>{item.label.split(' ')[0]}</span>
             </button>
           );
@@ -745,12 +904,22 @@ export function CommunityPortalView() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/40" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative w-64 max-w-full bg-forest text-cream h-full p-4 flex flex-col">
+        <div className="fixed inset-0 z-[80] lg:hidden flex">
+          <div className="fixed inset-0 bg-black/40" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Community portal menu"
+            className="relative w-64 max-w-full bg-forest text-cream h-full p-4 flex flex-col"
+          >
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <SamagnaLogo size="sm" />
-              <button type="button" onClick={() => setMobileMenuOpen(false)} className="text-cream/80">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
+                className="inline-flex items-center justify-center h-11 w-11 rounded-lg text-cream/80 hover:text-warm-white hover:bg-white/10"
+              >
                 <X size={18} />
               </button>
             </div>
@@ -766,7 +935,8 @@ export function CommunityPortalView() {
                       setActiveSection(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${
+                    aria-current={active ? 'page' : undefined}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium ${
                       active ? 'bg-terracotta text-warm-white' : 'text-cream/80 hover:bg-white/10'
                     }`}
                   >
@@ -776,31 +946,71 @@ export function CommunityPortalView() {
                 );
               })}
             </nav>
+            <div className="mt-auto pt-4 border-t border-white/10 space-y-3">
+              <button
+                type="button"
+                onClick={() => setMode((m) => (m === 'standard' ? 'easy' : 'standard'))}
+                aria-pressed={mode === 'easy'}
+                className="w-full flex items-center gap-2 text-xs min-h-[40px] px-3 rounded-lg bg-white/10 hover:bg-white/20 text-cream transition-colors"
+              >
+                <Sparkles size={14} className="text-terracotta" />
+                <span>{mode === 'easy' ? 'Easy Mode is on' : 'Switch to Easy Mode'}</span>
+              </button>
+              <Link
+                href="/"
+                className="flex items-center gap-2 text-xs text-cream/70 hover:text-warm-white px-3 min-h-[40px]"
+              >
+                <ArrowLeft size={14} />
+                <span>Back to Samagna Home</span>
+              </Link>
+            </div>
           </div>
         </div>
       )}
 
       {/* Record Produce Modal */}
       {showRecordModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <Card className="w-full max-w-md p-6 bg-warm-white border border-mist-border space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-xl text-forest">Record Forest Produce</h3>
+        <div
+          className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center sm:p-4 bg-forest/50 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowRecordModal(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="record-produce-title"
+            className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-xl border border-soft-border bg-warm-white p-5 sm:p-6 space-y-4 shadow-modal"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 id="record-produce-title" className="font-serif text-xl text-forest">
+                  Record Forest Produce
+                </h3>
+                <p className="mt-0.5 text-xs text-charcoal">
+                  Saved as <span className="font-medium text-forest">Pending Check</span> until the centre
+                  verifies weight and grade.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowRecordModal(false)}
-                className="text-moss hover:text-forest"
+                aria-label="Close record form"
+                className="shrink-0 -mt-1 -mr-1 inline-flex items-center justify-center h-11 w-11 rounded-lg text-charcoal hover:text-forest hover:bg-cream focus-visible:outline-2 focus-visible:outline-terracotta"
               >
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleRecordSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-moss mb-1">Produce</label>
+                <label htmlFor="record-produce" className="block text-xs font-medium text-charcoal mb-1">
+                  Produce
+                </label>
                 <select
+                  id="record-produce"
                   value={formProduce}
                   onChange={(e) => setFormProduce(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-mist-border bg-white text-forest"
+                  className={FIELD_CLASS}
                 >
                   {MARKET_PRICES.map((p) => (
                     <option key={p.id} value={p.name}>
@@ -809,65 +1019,91 @@ export function CommunityPortalView() {
                   ))}
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-moss mb-1">Collector Name</label>
+                  <label htmlFor="record-collector" className="block text-xs font-medium text-charcoal mb-1">
+                    Collector Name
+                  </label>
                   <input
+                    id="record-collector"
                     type="text"
                     required
                     value={formCollector}
                     onChange={(e) => setFormCollector(e.target.value)}
                     placeholder="e.g. Sita Majhi"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-mist-border bg-white text-forest"
+                    className={FIELD_CLASS}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-moss mb-1">Weight (kg)</label>
+                  <label htmlFor="record-weight" className="block text-xs font-medium text-charcoal mb-1">
+                    Weight (kg)
+                  </label>
                   <input
+                    id="record-weight"
                     type="number"
+                    inputMode="decimal"
                     step="0.1"
                     min="0.5"
                     required
                     value={formWeight}
                     onChange={(e) => setFormWeight(e.target.value)}
                     placeholder="e.g. 25.5"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-mist-border bg-white text-forest"
+                    className={FIELD_CLASS}
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-moss mb-1">District</label>
+                  <label htmlFor="record-district" className="block text-xs font-medium text-charcoal mb-1">
+                    District
+                  </label>
                   <select
+                    id="record-district"
                     value={formDistrict}
                     onChange={(e) => setFormDistrict(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-mist-border bg-white text-forest"
+                    className={FIELD_CLASS}
                   >
                     {ODISHA_DISTRICTS.map((d) => (
-                      <option key={d} value={d}>{d}</option>
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-moss mb-1">SHG Name</label>
+                  <label htmlFor="record-shg" className="block text-xs font-medium text-charcoal mb-1">
+                    SHG Name
+                  </label>
                   <input
+                    id="record-shg"
                     type="text"
                     value={formShg}
                     onChange={(e) => setFormShg(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-mist-border bg-white text-forest"
+                    className={FIELD_CLASS}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-moss mb-1">Collection Centre</label>
+                <label htmlFor="record-centre" className="block text-xs font-medium text-charcoal mb-1">
+                  Collection Centre
+                </label>
                 <input
+                  id="record-centre"
                   type="text"
                   value={formCentre}
                   onChange={(e) => setFormCentre(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-mist-border bg-white text-forest"
+                  className={FIELD_CLASS}
                 />
               </div>
-              <div className="pt-2 flex items-center justify-end gap-2">
+              {previewPayout !== null && (
+                <div className="flex items-center justify-between rounded-lg bg-cream/60 border border-soft-border px-3 py-2 text-xs">
+                  <span className="text-charcoal">Estimated MSP payout</span>
+                  <span className="font-semibold text-forest tabular-nums">
+                    ₹{previewPayout.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              )}
+              <div className="pt-1 flex items-center justify-end gap-2">
                 <Button type="button" variant="secondary" size="sm" onClick={() => setShowRecordModal(false)}>
                   Cancel
                 </Button>
@@ -876,7 +1112,7 @@ export function CommunityPortalView() {
                 </Button>
               </div>
             </form>
-          </Card>
+          </div>
         </div>
       )}
     </div>

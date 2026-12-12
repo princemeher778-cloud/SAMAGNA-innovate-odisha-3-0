@@ -478,7 +478,10 @@ export default function MaitriyamLauncher() {
           id="maitriyam-launcher"
           data-maitriyam-root
           className={`fixed ${
-            surface === 'collector' || pathname.startsWith('/store/cart') || pathname.startsWith('/store/checkout')
+            surface === 'collector' ||
+            pathname.startsWith('/community') ||
+            pathname.startsWith('/store/cart') ||
+            pathname.startsWith('/store/checkout')
               ? 'bottom-20 sm:bottom-6'
               : 'bottom-4 sm:bottom-6'
           } right-3 sm:right-6 z-[75] print:hidden no-print font-sans`}
