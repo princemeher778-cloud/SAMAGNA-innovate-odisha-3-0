@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import { Fraunces, Manrope, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
+import nextDynamic from 'next/dynamic';
 import { BanaSetuProvider } from '../context/BanaSetuContext';
-import MaitriyamLauncher from '@/components/maitriyam/MaitriyamLauncher';
+
+const MaitriyamLauncher = nextDynamic(
+  () => import('@/components/maitriyam/MaitriyamLauncher'),
+  { ssr: false }
+);
 
 const fraunces = Fraunces({
   subsets: ['latin'],

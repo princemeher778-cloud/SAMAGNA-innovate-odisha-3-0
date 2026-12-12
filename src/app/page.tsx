@@ -9,8 +9,6 @@ import { TraceabilitySection } from '@/components/landing/TraceabilitySection';
 import { GovernanceSection } from '@/components/landing/GovernanceSection';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 
-export const dynamic = 'force-dynamic';
-
 export default function PublicLandingPage() {
   return (
     <div className="min-h-dvh bg-warm-white text-ink font-sans selection:bg-cream selection:text-forest antialiased overflow-x-clip">
