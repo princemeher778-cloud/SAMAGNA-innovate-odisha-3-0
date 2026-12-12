@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+
+# Misc & System
+.DS_Store
+Thumbs.db
+*.pem
+
+# Saved page artifacts
+*_files/
+*_files
+
+# Debug & Logs
+*.log
+*.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env*
+!.env.example
+vercel-env.txt
+
+# Vercel
+.vercel/
+
+# Hyperframes & Brag
+.hyperframes/
+**/composition/.hyperframes/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Tunnel binaries
+cloudflared.exe
+
+# IDE settings
+.vscode/
+
+# Build & generator artifacts
+scripts/presentation_slides.html
+.vercel
