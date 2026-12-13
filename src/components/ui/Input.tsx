@@ -18,7 +18,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted block select-none"
+            className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted block select-none"
           >
             {label}
           </label>
@@ -29,10 +29,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           disabled={disabled}
           className={cn(
-            'flex h-[42px] sm:h-[36px] w-full rounded-[4px] border bg-surface px-3 py-1.5 text-[14px] text-ink',
-            'placeholder:text-ink-subtle transition-colors shadow-none outline-none',
-            hasError ? 'border-danger' : 'border-rule hover:border-ink-subtle',
-            'focus:outline-2 focus:outline-accent focus:outline-offset-0 focus:border-accent',
+            'flex h-11 w-full rounded-lg border bg-white px-3 py-2 text-[14px] text-ink',
+            'placeholder:text-ink-subtle transition-all shadow-none outline-none',
+            hasError ? 'border-danger' : 'border-rule hover:border-forest/35',
+            'focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/10',
             'disabled:cursor-not-allowed disabled:bg-bg-sunken disabled:text-ink-muted disabled:border-rule',
             className
           )}
@@ -67,16 +67,16 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted block select-none"
+            className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted block select-none"
           >
             {label}
           </label>
         )}
         <div
           className={cn(
-            'flex h-[42px] sm:h-[36px] w-full items-center rounded-[4px] border bg-surface px-3 transition-colors shadow-none',
-            hasError ? 'border-danger' : 'border-rule hover:border-ink-subtle',
-            'focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-0 focus-within:border-accent',
+            'flex h-11 w-full items-center rounded-lg border bg-white px-3 transition-all shadow-none',
+            hasError ? 'border-danger' : 'border-rule hover:border-forest/35',
+            'focus-within:outline-none focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10',
             disabled && 'bg-bg-sunken text-ink-muted cursor-not-allowed'
           )}
         >
@@ -127,7 +127,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted block select-none"
+            className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted block select-none"
           >
             {label}
           </label>
@@ -137,10 +137,10 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           disabled={disabled}
           className={cn(
-            'flex min-h-[80px] w-full rounded-[4px] border bg-surface p-3 text-[14px] text-ink',
-            'placeholder:text-ink-subtle transition-colors shadow-none outline-none leading-relaxed',
-            hasError ? 'border-danger' : 'border-rule hover:border-ink-subtle',
-            'focus:outline-2 focus:outline-accent focus:outline-offset-0 focus:border-accent',
+            'flex min-h-[96px] w-full rounded-lg border bg-white p-3 text-[14px] text-ink',
+            'placeholder:text-ink-subtle transition-all shadow-none outline-none leading-relaxed',
+            hasError ? 'border-danger' : 'border-rule hover:border-forest/35',
+            'focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/10',
             'disabled:cursor-not-allowed disabled:bg-bg-sunken disabled:text-ink-muted disabled:border-rule',
             className
           )}
@@ -173,7 +173,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-muted block select-none"
+            className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted block select-none"
           >
             {label}
           </label>
@@ -184,10 +184,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             disabled={disabled}
             className={cn(
-              'flex h-[42px] sm:h-[36px] w-full appearance-none rounded-[4px] border bg-surface pl-3 pr-8 text-[14px] text-ink',
-              'transition-colors shadow-none outline-none cursor-pointer',
-              hasError ? 'border-danger' : 'border-rule hover:border-ink-subtle',
-              'focus:outline-2 focus:outline-accent focus:outline-offset-0 focus:border-accent',
+              'flex h-11 w-full appearance-none rounded-lg border bg-white pl-3 pr-9 text-[14px] text-ink',
+              'transition-all shadow-none outline-none cursor-pointer',
+              hasError ? 'border-danger' : 'border-rule hover:border-forest/35',
+              'focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/10',
               'disabled:cursor-not-allowed disabled:bg-bg-sunken disabled:text-ink-muted disabled:border-rule',
               className
             )}

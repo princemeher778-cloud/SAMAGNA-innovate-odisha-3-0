@@ -475,39 +475,63 @@ export function CommunityPortalView() {
             <>
               {/* Summary KPIs */}
               <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-                <Card className="p-4 bg-warm-white border border-soft-border">
-                  <p className="text-[11px] sm:text-xs font-medium text-charcoal uppercase tracking-wider">
-                    Total Produce Recorded
+                <Card className="group relative overflow-hidden p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] sm:text-xs font-semibold text-charcoal uppercase tracking-[0.08em]">
+                      Total Produce Recorded
+                    </p>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-forest/15 bg-forest/10 text-forest transition-colors group-hover:bg-forest group-hover:text-white">
+                      <TrendingUp size={14} />
+                    </span>
+                  </div>
+                  <p className="mt-2 font-serif text-2xl sm:text-[1.7rem] leading-none text-forest">
+                    {totals.totalKg.toFixed(1)} <span className="text-base text-forest/60">kg</span>
                   </p>
-                  <p className="mt-1.5 font-serif text-xl sm:text-2xl text-forest">
-                    {totals.totalKg.toFixed(1)} kg
-                  </p>
-                  <p className="mt-1 text-[11px] sm:text-xs text-charcoal">{records.length} active batches</p>
+                  <p className="mt-1.5 text-[11px] sm:text-xs text-charcoal">{records.length} active batches</p>
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-forest/0 via-forest/40 to-forest/0" aria-hidden="true" />
                 </Card>
-                <Card className="p-4 bg-warm-white border border-soft-border">
-                  <p className="text-[11px] sm:text-xs font-medium text-charcoal uppercase tracking-wider">
-                    Estimated MSP Value
-                  </p>
-                  <p className="mt-1.5 font-serif text-xl sm:text-2xl text-forest">
+                <Card className="group relative overflow-hidden p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] sm:text-xs font-semibold text-charcoal uppercase tracking-[0.08em]">
+                      Estimated MSP Value
+                    </p>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-terracotta/20 bg-terracotta/10 text-terracotta-deep transition-colors group-hover:bg-terracotta-deep group-hover:text-white">
+                      <IndianRupee size={14} />
+                    </span>
+                  </div>
+                  <p className="mt-2 font-serif text-2xl sm:text-[1.7rem] leading-none text-forest">
                     ₹{totals.totalValue.toLocaleString('en-IN')}
                   </p>
-                  <p className="mt-1 text-[11px] sm:text-xs text-emerald-700 font-medium">
+                  <p className="mt-1.5 text-[11px] sm:text-xs font-medium text-emerald-700">
                     100% direct-to-account
                   </p>
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-terracotta/0 via-terracotta/40 to-terracotta/0" aria-hidden="true" />
                 </Card>
-                <Card className="p-4 bg-warm-white border border-soft-border">
-                  <p className="text-[11px] sm:text-xs font-medium text-charcoal uppercase tracking-wider">
-                    Verified / Settled
-                  </p>
-                  <p className="mt-1.5 font-serif text-xl sm:text-2xl text-forest">{totals.settledCount}</p>
-                  <p className="mt-1 text-[11px] sm:text-xs text-charcoal">Quality &amp; weight confirmed</p>
+                <Card className="group relative overflow-hidden p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] sm:text-xs font-semibold text-charcoal uppercase tracking-[0.08em]">
+                      Verified / Settled
+                    </p>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-700/15 bg-emerald-700/10 text-emerald-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
+                      <PackageCheck size={14} />
+                    </span>
+                  </div>
+                  <p className="mt-2 font-serif text-2xl sm:text-[1.7rem] leading-none text-forest">{totals.settledCount}</p>
+                  <p className="mt-1.5 text-[11px] sm:text-xs text-charcoal">Quality &amp; weight confirmed</p>
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-emerald-700/0 via-emerald-700/30 to-emerald-700/0" aria-hidden="true" />
                 </Card>
-                <Card className="p-4 bg-warm-white border border-soft-border">
-                  <p className="text-[11px] sm:text-xs font-medium text-charcoal uppercase tracking-wider">
-                    Participating SHGs
-                  </p>
-                  <p className="mt-1.5 font-serif text-xl sm:text-2xl text-forest">{totals.uniqueShgs}</p>
-                  <p className="mt-1 text-[11px] sm:text-xs text-charcoal">Across Odisha forest districts</p>
+                <Card className="group relative overflow-hidden p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] sm:text-xs font-semibold text-charcoal uppercase tracking-[0.08em]">
+                      Participating SHGs
+                    </p>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-forest/15 bg-forest/10 text-forest transition-colors group-hover:bg-forest group-hover:text-white">
+                      <UsersRound size={14} />
+                    </span>
+                  </div>
+                  <p className="mt-2 font-serif text-2xl sm:text-[1.7rem] leading-none text-forest">{totals.uniqueShgs}</p>
+                  <p className="mt-1.5 text-[11px] sm:text-xs text-charcoal">Across Odisha forest districts</p>
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-forest/0 via-forest/40 to-forest/0" aria-hidden="true" />
                 </Card>
               </section>
 
@@ -558,8 +582,12 @@ export function CommunityPortalView() {
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                     <div className="relative w-full sm:w-64">
+                      <label htmlFor="community-batch-search" className="sr-only">
+                        Search community batches
+                      </label>
                       <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-charcoal" />
                       <input
+                        id="community-batch-search"
                         type="search"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -568,7 +596,11 @@ export function CommunityPortalView() {
                         className="w-full min-h-[40px] pl-8 pr-3 py-1.5 text-sm rounded-lg border border-soft-border bg-warm-white text-forest focus:outline-none focus:ring-2 focus:ring-terracotta/40"
                       />
                     </div>
+                    <label htmlFor="community-district-filter" className="sr-only">
+                      Filter by district
+                    </label>
                     <select
+                      id="community-district-filter"
                       value={selectedDistrict}
                       onChange={(e) => setSelectedDistrict(e.target.value)}
                       aria-label="Filter by district"

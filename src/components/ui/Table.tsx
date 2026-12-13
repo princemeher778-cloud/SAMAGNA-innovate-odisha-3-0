@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils';
 
 export const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="w-full overflow-x-auto border border-rule rounded-[2px]">
+    <div className="relative w-full overflow-x-auto border border-rule/80 rounded-xl bg-white shadow-soft">
       <table
         ref={ref}
         className={cn('w-full caption-bottom text-[14px] border-collapse bg-surface', className)}
@@ -18,7 +18,7 @@ export const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn('bg-bg-sunken border-b border-rule', className)} {...props} />
+  <thead ref={ref} className={cn('bg-bg-sunken/70 border-b border-rule/80', className)} {...props} />
 ));
 TableHeader.displayName = 'TableHeader';
 
@@ -34,7 +34,7 @@ export const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <tr
       ref={ref}
-      className={cn('border-b border-rule transition-colors hover:bg-bg/60', className)}
+      className={cn('border-b border-rule/60 transition-colors hover:bg-cream/35', className)}
       {...props}
     />
   )
@@ -51,7 +51,7 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
       ref={ref}
       scope={scope}
       className={cn(
-        'h-9 px-3.5 align-middle text-[11px] font-medium uppercase tracking-[0.06em] text-ink-muted select-none',
+        'h-11 px-4 align-middle text-[10.5px] font-semibold uppercase tracking-[0.07em] text-ink-muted select-none',
         numeric ? 'text-right tabular-nums' : 'text-left',
         className
       )}
@@ -70,7 +70,7 @@ export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
     <td
       ref={ref}
       className={cn(
-        'p-3.5 align-middle text-[14px] text-ink',
+        'px-4 py-3.5 align-middle text-[14px] text-ink',
         numeric && 'text-right tabular-nums',
         className
       )}

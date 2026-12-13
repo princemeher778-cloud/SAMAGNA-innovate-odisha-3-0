@@ -46,11 +46,11 @@ export const OrganisationContextBar: React.FC<OrganisationContextBarProps> = ({
       role="region"
       aria-label="Active Organisation Context"
       className={cn(
-        'w-full border-b border-rule bg-surface/90 backdrop-blur-sm px-4 py-1.5 transition-all text-ink select-none',
+        'w-full border-b border-rule/60 bg-warm-white/75 backdrop-blur-sm px-4 py-2 transition-all text-ink select-none',
         className
       )}
     >
-      <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] font-mono">
+      <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[11px] font-sans">
         {/* Left: Active Entity & Verification Status */}
         <div className="flex items-center gap-2 flex-wrap min-w-0">
           <span className="flex items-center gap-1.5 font-bold text-accent shrink-0">
@@ -64,11 +64,11 @@ export const OrganisationContextBar: React.FC<OrganisationContextBarProps> = ({
             {activeOrganisationName || 'Odisha Tribal Development & Forest Products Federation'}
           </span>
 
-          <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-accent/10 text-accent font-semibold text-[10px] uppercase tracking-wider">
+          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-forest/10 text-forest font-semibold text-[10px] uppercase tracking-[0.06em]">
             {categoryLabel}
           </span>
 
-          <span className="inline-flex items-center gap-1 text-success text-[10px] font-semibold bg-success/10 px-1.5 py-0.5 rounded-[3px]">
+          <span className="inline-flex items-center gap-1 text-success text-[10px] font-semibold bg-success/10 px-2 py-1 rounded-full">
             <ShieldCheck size={11} className="shrink-0" />
             <span>{language === 'OR' ? 'ପ୍ରମାଣିତ' : 'Statutory Verification'}</span>
           </span>
@@ -88,7 +88,7 @@ export const OrganisationContextBar: React.FC<OrganisationContextBarProps> = ({
 
           <Link
             href="/ecosystem"
-            className="text-accent hover:underline flex items-center gap-0.5 font-semibold"
+            className="text-forest hover:text-forest-hover hover:underline flex items-center gap-0.5 font-semibold"
             title="Manage Organisation Profiles & Registrations"
           >
             <span>{language === 'OR' ? 'ପ୍ରୋଫାଇଲ୍ ଦେଖନ୍ତୁ' : 'Org Directory'}</span>

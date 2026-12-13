@@ -35,6 +35,46 @@
   --ink-inverse: #FFFAF2;          /* Clean cream text on dark canopy */
   --ink-inverse-muted: #D7D2C8;
 
+  /* RGB channel mirrors: let Tailwind apply /opacity modifiers to brand tokens */
+  --canopy-deepest-rgb: 13 23 10;
+  --canopy-deep-rgb: 21 36 16;
+  --canopy-light-rgb: 32 58 21;
+  --forest-primary-rgb: 45 79 30;
+  --forest-hover-rgb: 32 58 21;
+  --forest-surface-rgb: 37 53 31;
+  --canvas-warm-rgb: 255 250 242;
+  --parchment-rgb: 245 230 204;
+  --sand-sunken-rgb: 233 221 201;
+  --border-soft-rgb: 215 210 200;
+  --border-subtle-rgb: 230 225 216;
+  --terracotta-primary-rgb: 226 125 96;
+  --terracotta-hover-rgb: 214 109 80;
+  --terracotta-deep-rgb: 184 78 52;
+  --terracotta-tint-rgb: 252 241 237;
+  --ink-primary-rgb: 31 26 20;
+  --ink-muted-rgb: 74 74 74;
+  --ink-subtle-rgb: 107 101 91;
+  --success-rgb: 46 92 45;
+  --warning-rgb: 133 76 14;
+  --danger-rgb: 142 47 38;
+  --info-rgb: 35 66 82;
+  --surface-rgb: 255 255 255;
+  --accent-tint-rgb: 244 248 240;
+  --accent-ink-rgb: 255 255 255;
+
+  --bg-rgb: var(--canvas-warm-rgb);
+  --bg-cream-rgb: var(--parchment-rgb);
+  --bg-sunken-rgb: var(--sand-sunken-rgb);
+  --ink-rgb: var(--ink-primary-rgb);
+  --rule-rgb: var(--border-soft-rgb);
+  --accent-rgb: var(--forest-primary-rgb);
+  --accent-hover-rgb: var(--forest-hover-rgb);
+  --sidebar-bg-rgb: var(--forest-surface-rgb);
+  --sidebar-ink-rgb: var(--parchment-rgb);
+  --leaf-rgb: var(--forest-primary-rgb);
+  --leaf-hover-rgb: var(--forest-hover-rgb);
+  --leaf-ink-rgb: var(--forest-primary-rgb);
+
   /* Backward Compatibility Aliases */
   --color-forest: var(--forest-primary);
   --color-deep-forest: var(--canopy-deep);
@@ -116,8 +156,15 @@
   --shadow-2xs: 0 1px 2px 0 rgba(21, 36, 16, 0.04);
   --shadow-xs: 0 1px 3px 0 rgba(21, 36, 16, 0.06), 0 1px 2px -1px rgba(21, 36, 16, 0.04);
   --shadow-card: 0 2px 6px -1px rgba(21, 36, 16, 0.08), 0 1px 4px -1px rgba(21, 36, 16, 0.04);
+  --shadow-soft: 0 1px 2px 0 rgba(21, 36, 16, 0.04), 0 10px 28px -18px rgba(21, 36, 16, 0.28);
+  --shadow-lift: 0 2px 4px -2px rgba(21, 36, 16, 0.08), 0 18px 40px -22px rgba(21, 36, 16, 0.34);
   --shadow-elevated: 0 8px 24px -4px rgba(21, 36, 16, 0.12), 0 4px 8px -2px rgba(21, 36, 16, 0.06);
   --shadow-modal: 0 20px 48px -12px rgba(13, 23, 10, 0.35);
+
+  /* Signature Gradients */
+  --gradient-forest: linear-gradient(135deg, #355c24 0%, #152410 100%);
+  --gradient-terracotta: linear-gradient(135deg, #ea8b70 0%, #b84e34 100%);
+  --gradient-warm: linear-gradient(180deg, #fffdf9 0%, #fff8ec 100%);
 
   /* Z-Index Layer Hierarchy */
   --z-base: 0;
@@ -139,17 +186,26 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
   background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 560px at 6% -12%, rgba(255, 247, 234, 0.95) 0%, rgba(255, 247, 234, 0) 62%),
+    radial-gradient(900px 480px at 100% 0%, rgba(226, 125, 96, 0.06) 0%, rgba(226, 125, 96, 0) 60%);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
   line-height: 1.5;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 /* Tabular numerals globally for weights, prices, dates, codes */
@@ -350,14 +406,80 @@ aside :focus-visible,
   }
 }
 
-/* Strict Hard Rules: No heavy drop shadows */
+/* Native controls stay flat; intentional elevation is applied by utilities/components */
 button,
 input,
 select,
-textarea,
+textarea {
+  box-shadow: none;
+}
 .card-border,
 .no-shadow {
   box-shadow: none !important;
+}
+
+/* ========================================================
+   PREMIUM SURFACES & ELEVATION UTILITIES
+   ======================================================== */
+
+.app-canvas {
+  background-image:
+    radial-gradient(900px 420px at 100% -80px, rgba(226, 125, 96, 0.07) 0%, transparent 62%),
+    radial-gradient(760px 380px at -10% 10%, rgba(45, 79, 30, 0.05) 0%, transparent 58%);
+  background-repeat: no-repeat;
+}
+
+.surface-card {
+  border: 1px solid color-mix(in srgb, var(--border-soft) 82%, transparent);
+  border-radius: var(--radius-xl);
+  background-image: var(--gradient-warm);
+  box-shadow: var(--shadow-soft);
+}
+
+.surface-card-interactive {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--forest-primary) 22%, var(--border-soft));
+  box-shadow: var(--shadow-lift);
+}
+
+.hairline {
+  border-color: color-mix(in srgb, var(--border-soft) 70%, transparent);
+}
+
+.accent-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.accent-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background-image: var(--gradient-terracotta);
+}
+
+.text-gradient-forest {
+  background-image: linear-gradient(120deg, var(--forest-primary) 0%, var(--canopy-deep) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ring-soft {
+  box-shadow: 0 0 0 1px rgba(45, 79, 30, 0.08), 0 0 0 4px rgba(226, 125, 96, 0.1);
+}
+
+/* Custom range/scrollbar polish */
+* {
+  scrollbar-color: color-mix(in srgb, var(--rule) 70%, var(--ink-subtle)) transparent;
 }
 
 /* Scrollbar styling for field ledger aesthetic */

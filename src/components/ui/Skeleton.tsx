@@ -18,7 +18,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
       role="status"
       aria-label="Loading content"
       className={cn(
-        'border border-rule bg-bg-sunken rounded-[2px] shadow-none select-none',
+        'border border-rule/70 bg-bg-sunken/80 rounded-lg shadow-none select-none',
         // Strict specification: no shimmer, no animation, 1px-bordered grey block
         className
       )}

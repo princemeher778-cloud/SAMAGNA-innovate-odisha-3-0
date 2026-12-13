@@ -79,7 +79,7 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ role }) => {
   const isDesignActive = pathname === '/design';
 
   return (
-    <aside className="w-full md:w-[240px] shrink-0 md:min-h-[calc(100vh-80px)] flex flex-col bg-sidebar-bg text-sidebar-ink select-none border-b md:border-b-0 md:border-r border-sidebar-ink/15 shadow-none">
+    <aside className="w-full md:w-[248px] shrink-0 md:min-h-[calc(100vh-82px)] flex flex-col bg-[linear-gradient(180deg,#1B2C1B_0%,#152410_100%)] text-sidebar-ink select-none border-b md:border-b-0 md:border-r border-white/10 shadow-none">
       {/* Mobile Bar (< md): Compact desk header with toggle button */}
       <div className="md:hidden flex items-center justify-between px-4 py-2.5 border-b border-sidebar-ink/15 bg-sidebar-bg">
         <div className="flex items-center gap-2">
@@ -111,8 +111,8 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ role }) => {
       </div>
 
       {/* Nav Items */}
-      <nav className={cn('flex-1 py-3 space-y-1', !isMobileExpanded && 'hidden md:block')}>
-        <div className="px-4 pb-1 text-[10px] font-mono uppercase tracking-[0.06em] text-sidebar-ink/60">
+      <nav className={cn('flex-1 px-2 py-4 space-y-1', !isMobileExpanded && 'hidden md:block')}>
+        <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-ink/60">
           {isCollection ? 'Field Operations' : 'Depôt Operations'}
         </div>
 
@@ -152,23 +152,23 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ role }) => {
               }}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex items-center justify-between px-4 py-2.5 text-[13px] font-medium transition-colors border-l-2 focus:outline-2 focus:outline-accent',
+                'group flex items-center justify-between rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all focus:outline-2 focus:outline-accent',
                 isActive
-                  ? 'border-accent bg-sidebar-ink/10 text-sidebar-ink font-semibold'
-                  : 'border-transparent text-sidebar-ink/80 hover:bg-sidebar-ink/5 hover:text-sidebar-ink'
+                  ? 'bg-white/10 text-warm-white font-semibold ring-1 ring-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                  : 'text-sidebar-ink/70 hover:bg-white/[0.06] hover:text-sidebar-ink'
               )}
             >
               <div className="flex items-center gap-2.5">
-                <Icon size={16} strokeWidth={1.5} className={cn(isActive ? 'text-accent' : 'text-sidebar-ink/50')} />
+                <Icon size={16} strokeWidth={1.5} className={cn(isActive ? 'text-terracotta' : 'text-sidebar-ink/40 group-hover:text-sidebar-ink/70')} />
                 <span>{item.label}</span>
               </div>
               {item.badge && (
-                <span className="text-[10px] tabular-nums font-mono px-1.5 py-0.5 bg-sidebar-ink/15 text-sidebar-ink rounded-[2px]">
+                <span className="text-[10px] tabular-nums font-medium px-2 py-0.5 bg-white/10 text-cream/90 rounded-full">
                   {item.badge}
                 </span>
               )}
               {item.count && (
-                <span className="text-[10px] tabular-nums font-mono px-1.5 py-0.5 bg-sidebar-ink/15 text-sidebar-ink rounded-[2px]">
+                <span className="text-[10px] tabular-nums font-medium px-2 py-0.5 bg-white/10 text-cream/90 rounded-full">
                   {item.count}
                 </span>
               )}
@@ -179,28 +179,28 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ role }) => {
           );
         })}
 
-        <div className="pt-3 px-4 pb-1 text-[10px] font-mono uppercase tracking-[0.06em] text-sidebar-ink/60">
+        <div className="pt-4 px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-ink/60">
           System
         </div>
         <Link
           href="/design"
           aria-current={isDesignActive ? 'page' : undefined}
           className={cn(
-            'flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium transition-colors border-l-2 focus:outline-2 focus:outline-accent',
+            'flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-all focus:outline-2 focus:outline-accent',
             isDesignActive
-              ? 'border-accent bg-sidebar-ink/10 text-sidebar-ink font-semibold'
-              : 'border-transparent text-sidebar-ink/80 hover:bg-sidebar-ink/5 hover:text-sidebar-ink'
+              ? 'bg-white/10 text-warm-white font-semibold ring-1 ring-white/10'
+              : 'text-sidebar-ink/70 hover:bg-white/[0.06] hover:text-sidebar-ink'
           )}
         >
-          <Sliders size={16} strokeWidth={1.5} className="text-sidebar-ink/50" />
+          <Sliders size={16} strokeWidth={1.5} className="text-sidebar-ink/40" />
           <span>Design Tokens</span>
         </Link>
       </nav>
 
       {/* Footer: Demo Offline Switch & Manager Profile */}
-      <div className={cn('p-3.5 border-t border-sidebar-ink/15 bg-sidebar-bg space-y-3', !isMobileExpanded && 'hidden md:block')}>
+      <div className={cn('p-3 border-t border-white/10 space-y-3', !isMobileExpanded && 'hidden md:block')}>
         {/* Offline Switch for Demo */}
-        <div className="flex items-center justify-between p-2 rounded-[4px] border border-sidebar-ink/15 bg-sidebar-bg">
+        <div className="flex items-center justify-between p-2.5 rounded-lg border border-white/10 bg-white/[0.04]">
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-sidebar-ink">
             {isOffline ? (
               <WifiOff size={16} strokeWidth={1.5} className="text-warning" />
@@ -224,11 +224,16 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ role }) => {
         </div>
 
         {/* Manager User Stamp & Logout */}
-        <div className="flex items-center justify-between pt-1">
-          <div className="text-[11px] leading-snug">
-            <div className="font-medium text-sidebar-ink">{managerProfile.name}</div>
-            <div className="text-[10px] text-sidebar-ink/60 font-mono">
-              {managerProfile.id} • {managerProfile.center}
+        <div className="flex items-center justify-between gap-2 px-1 pt-1">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-terracotta/30 bg-terracotta/15 text-[10px] font-bold text-terracotta">
+              {managerProfile.name.split(' ').map((part) => part[0]).join('').slice(0, 2)}
+            </span>
+            <div className="min-w-0 text-[11px] leading-snug">
+              <div className="truncate font-semibold text-sidebar-ink">{managerProfile.name}</div>
+              <div className="truncate text-[10px] text-sidebar-ink/50">
+                {managerProfile.id} · {managerProfile.center}
+              </div>
             </div>
           </div>
           <button
@@ -240,7 +245,7 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ role }) => {
             }}
             title="Log out"
             aria-label="Log out of manager session"
-            className="p-1.5 rounded-[3px] text-sidebar-ink/60 hover:text-danger hover:bg-sidebar-ink/10 transition-colors"
+            className="rounded-lg p-1.5 text-sidebar-ink/50 transition-colors hover:bg-white/10 hover:text-danger"
           >
             <LogOut size={16} strokeWidth={1.5} />
           </button>

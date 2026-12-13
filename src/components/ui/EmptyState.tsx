@@ -20,22 +20,24 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-[4px] border border-rule bg-surface p-8 text-center shadow-none select-none',
+        'flex flex-col items-center justify-center rounded-xl border border-dashed border-rule bg-gradient-to-b from-white to-cream/25 p-10 text-center shadow-none select-none',
         className
       )}
       {...props}
     >
-      {/* Small-caps label */}
-      <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted mb-1 block">
+      <span className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-forest/15 bg-forest/5 text-forest" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 7h18M5 7l1.5 12h11L19 7M9 7V5h6v2" />
+        </svg>
+      </span>
+      <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.09em] text-ink-muted mb-1.5 block">
         {title}
       </span>
-      {/* One-line 14px body */}
-      <p className="text-[14px] text-ink max-w-md truncate mb-4 leading-normal">
+      <p className="text-[14px] text-ink max-w-md mb-5 leading-relaxed">
         {description}
       </p>
-      {/* One rectangular action */}
       {actionLabel && (
-        <Button variant="secondary" size="sm" onClick={onAction} className="rounded-[4px] h-[36px]">
+        <Button variant="secondary" size="sm" onClick={onAction}>
           {actionLabel}
         </Button>
       )}

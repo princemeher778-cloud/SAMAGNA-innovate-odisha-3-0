@@ -121,9 +121,9 @@ export const TopBar: React.FC = () => {
   const isCollectorView = pathname.startsWith('/collector');
 
   return (
-    <header className="sticky top-0 z-40 w-full flex flex-col border-b border-rule bg-surface select-none shadow-none">
+    <header className="sticky top-0 z-40 w-full flex flex-col border-b border-rule/70 bg-warm-white/90 backdrop-blur-xl select-none shadow-[0_1px_0_rgba(21,36,16,0.03)]">
       {/* Top Bar Row */}
-      <div className="flex h-[48px] items-center justify-between px-4 sm:px-6 gap-2">
+      <div className="flex h-[54px] items-center justify-between px-4 sm:px-6 gap-3">
         {/* Left: Brand Logo, Suite Launcher & Role Switcher */}
         <div className="flex items-center gap-2.5">
           <Link href="/" className="flex items-center gap-1.5 focus:outline-2 focus:outline-accent">
@@ -134,7 +134,7 @@ export const TopBar: React.FC = () => {
           <button
             type="button"
             onClick={toggleAppLauncher}
-            className="h-[28px] px-2 rounded-[4px] border border-rule bg-bg-sunken hover:bg-surface text-ink hover:text-accent transition-colors flex items-center gap-1.5 focus:outline-2 focus:outline-accent shadow-none"
+            className="h-8 px-2.5 rounded-lg border border-rule/80 bg-white/70 hover:bg-white hover:border-forest/30 text-ink hover:text-forest transition-colors flex items-center gap-1.5 focus:outline-2 focus:outline-accent shadow-none"
             title={language === 'OR' ? 'ସମଗ୍ରା ସୁଇଟ୍ ଲଞ୍ଚର୍ (୧୨ଟି ଅନୁଭୂତି)' : 'Samagna Suite Launcher (12 Experiences)'}
             aria-label="Open Samagna Multi-Experience Suite Launcher"
           >
@@ -160,7 +160,7 @@ export const TopBar: React.FC = () => {
                 onChange={handleRoleChange}
                 aria-label="Role switcher"
                 className={cn(
-                  'h-[28px] max-w-[110px] sm:max-w-[170px] md:max-w-[220px] truncate appearance-none rounded-[4px] border border-rule bg-surface pl-2 pr-6 text-[12px] font-medium text-ink transition-colors',
+                  'h-8 max-w-[110px] sm:max-w-[170px] md:max-w-[230px] truncate appearance-none rounded-lg border border-rule/80 bg-white/70 pl-2.5 pr-6 text-[12px] font-medium text-ink transition-colors',
                   'hover:border-ink-subtle focus:outline-2 focus:outline-accent focus:outline-offset-0 cursor-pointer shadow-none',
                   language === 'OR' && 'font-odia text-[13px]'
                 )}
@@ -204,10 +204,10 @@ export const TopBar: React.FC = () => {
             </div>
           </div>
           {user ? (
-            <span className="text-[10px] font-mono text-accent leading-none mt-0.5 tracking-tight flex items-center gap-1 font-semibold">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-              <span>{user.fullName || user.username}</span>
-              <span className="text-ink-muted hidden md:inline">({user.role})</span>
+            <span className="mt-0.5 flex max-w-[240px] min-w-0 items-center gap-1 text-[10px] font-mono font-semibold leading-none tracking-tight text-accent">
+              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-success animate-pulse" />
+              <span className="truncate">{user.fullName || user.username}</span>
+              <span className="hidden shrink-0 text-ink-muted xl:inline">({user.role})</span>
             </span>
           ) : (
             <Link
@@ -226,10 +226,10 @@ export const TopBar: React.FC = () => {
             type="button"
             onClick={() => setIsSyncDrawerOpen(true)}
             className={cn(
-              "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border transition-colors shadow-none select-none",
+              "inline-flex h-8 items-center gap-1.5 px-3 rounded-full border transition-colors shadow-none select-none",
               offlineState
-                ? "border-warning/60 bg-warning/10 hover:border-warning"
-                : "border-rule bg-surface hover:bg-bg-sunken hover:border-ink-subtle"
+                ? "border-warning/50 bg-warning/10 hover:border-warning"
+                : "border-rule/80 bg-white/65 hover:bg-white hover:border-forest/25"
             )}
             aria-label="Open global sync ledger drawer"
             title="Click to view global sync queue and conflict status"
@@ -272,27 +272,27 @@ export const TopBar: React.FC = () => {
           {/* Forest Store Link */}
           <Link
             href="/store"
-            className="h-[32px] px-2.5 rounded-[4px] border border-accent/40 bg-accent/10 text-accent hover:bg-accent hover:text-white transition-colors text-[11px] font-mono font-bold flex items-center gap-1.5 select-none"
+            className="h-9 px-3 rounded-lg border border-accent/30 bg-accent/10 text-accent hover:bg-accent hover:text-white transition-colors text-[11px] font-semibold flex items-center gap-1.5 select-none"
             title="Forest Store (Direct Consumer & Wholesale)"
           >
             <ShoppingBag size={14} />
-            <span className="hidden sm:inline">Store</span>
+            <span className="hidden xl:inline">Store</span>
           </Link>
           {/* Business Intelligence & Traceability Reports */}
           <Link
             href="/reports"
-            className="h-[32px] px-2.5 rounded-[4px] border border-rule bg-bg-sunken text-ink-muted hover:border-accent hover:text-accent transition-colors text-[11px] font-mono font-medium flex items-center gap-1.5 select-none"
+            className="h-9 px-3 rounded-lg border border-rule/80 bg-white/60 text-ink-muted hover:border-forest/30 hover:text-forest transition-colors text-[11px] font-medium flex items-center gap-1.5 select-none"
             title="Operational Business Intelligence & Traceability Reporting"
           >
             <BarChart3 size={14} />
-            <span className="hidden md:inline">BI &amp; Reports</span>
+            <span className="hidden xl:inline">BI &amp; Reports</span>
           </Link>
 
           {/* Unified Value-Chain Notification Center Bell */}
           <button
             type="button"
             onClick={toggleNotificationDrawer}
-            className="relative h-[32px] w-[32px] rounded-[4px] border border-rule bg-bg-sunken hover:bg-surface text-ink-muted hover:text-ink transition-colors flex items-center justify-center focus:outline-2 focus:outline-accent shadow-none"
+            className="relative h-9 w-9 rounded-lg border border-rule/80 bg-white/60 hover:bg-white hover:text-forest transition-colors flex items-center justify-center focus:outline-2 focus:outline-accent shadow-none"
             title={language === 'OR' ? 'ସୂଚନା ଏବଂ ସତର୍କତା କେନ୍ଦ୍ର' : 'Unified Value-Chain Notifications'}
             aria-label="Open notifications"
           >
@@ -309,14 +309,14 @@ export const TopBar: React.FC = () => {
               onClick={toggleOffline}
               title={isOffline ? 'Switch to Online mode' : 'Simulate Offline mode'}
               className={cn(
-                'h-[28px] px-2 rounded-[4px] border text-[11px] font-mono font-medium flex items-center gap-1 transition-colors select-none',
+                'h-[28px] px-2 rounded-[4px] border text-[11px] font-mono font-medium flex shrink-0 items-center gap-1 whitespace-nowrap transition-colors select-none',
                 isOffline
                   ? 'border-warning bg-warning/10 text-warning'
                   : 'border-rule bg-surface text-ink-muted hover:border-ink-subtle'
               )}
             >
               {isOffline ? <WifiOff size={16} strokeWidth={1.5} /> : <Wifi size={16} strokeWidth={1.5} />}
-              <span className="hidden sm:inline">{isOffline ? 'Sim Offline' : 'Sim Online'}</span>
+              <span className="hidden xl:inline">{isOffline ? 'Sim Offline' : 'Sim Online'}</span>
             </button>
           )}
 
@@ -326,20 +326,20 @@ export const TopBar: React.FC = () => {
             title={`Cycle base font size: 16px → 18px → 20px (Current: ${fontScale}px)`}
             aria-label={`Cycle font size, current ${fontScale} pixels`}
             className={cn(
-              'hidden sm:flex h-[32px] px-2 rounded-[4px] border border-rule bg-bg-sunken text-[12px] font-mono font-bold text-ink transition-colors select-none items-center gap-1',
+              'hidden sm:flex h-9 px-2.5 rounded-lg border border-rule/80 bg-white/60 text-[12px] font-semibold text-ink transition-colors select-none items-center gap-1',
               'hover:border-ink-subtle hover:bg-surface active:bg-bg-sunken focus:outline-2 focus:outline-accent focus:outline-offset-0'
             )}
           >
             <span>A+</span>
-            <span className="text-[10px] font-normal text-ink-subtle">({fontScale})</span>
+            <span className="hidden xl:inline text-[10px] font-normal text-ink-subtle">({fontScale})</span>
           </button>
 
           {/* Language Toggle: EN / ଓଡ଼ିଆ as two 32px rectangular buttons */}
-          <div className="flex items-center border border-rule rounded-[4px] overflow-hidden bg-bg-sunken">
+          <div className="flex items-center border border-rule/80 rounded-lg overflow-hidden bg-white/60">
             <button
               onClick={() => setLanguage('EN')}
               className={cn(
-                'h-[32px] px-2.5 text-[12px] font-medium transition-colors border-r border-rule',
+                'h-9 px-3 text-[12px] font-medium transition-colors border-r border-rule/80',
                 language === 'EN'
                   ? 'bg-surface text-ink font-semibold'
                   : 'bg-transparent text-ink-muted hover:text-ink'
@@ -351,7 +351,7 @@ export const TopBar: React.FC = () => {
             <button
               onClick={() => setLanguage('OR')}
               className={cn(
-                'h-[32px] px-2.5 text-[12px] font-medium transition-colors font-odia',
+                'h-9 px-3 text-[12px] font-medium transition-colors font-odia',
                 language === 'OR'
                   ? 'bg-surface text-ink font-semibold'
                   : 'bg-transparent text-ink-muted hover:text-ink'
@@ -367,10 +367,10 @@ export const TopBar: React.FC = () => {
             onClick={() => logout('loggedout')}
             title={language === 'OR' ? 'ଲଗ୍ ଆଉଟ୍ କରନ୍ତୁ' : 'Log out of session'}
             aria-label="Log out"
-            className="h-[32px] px-2.5 rounded-[4px] border border-rule bg-bg-sunken text-[12px] font-medium text-ink-muted hover:text-danger hover:border-danger/40 transition-colors flex items-center gap-1.5 focus:outline-2 focus:outline-accent"
+            className="h-9 px-3 rounded-lg border border-rule/80 bg-white/60 text-[12px] font-medium text-ink-muted hover:text-danger hover:border-danger/40 transition-colors flex items-center gap-1.5 focus:outline-2 focus:outline-accent"
           >
             <LogOut size={14} strokeWidth={1.75} />
-            <span className="hidden sm:inline font-mono text-[11px]">
+            <span className="hidden xl:inline font-mono text-[11px]">
               {language === 'OR' ? 'ଲଗଆଉଟ୍' : 'Logout'}
             </span>
           </button>
@@ -382,7 +382,7 @@ export const TopBar: React.FC = () => {
           <button
             type="button"
             onClick={toggleNotificationDrawer}
-            className="relative h-[40px] w-[40px] rounded-[4px] border border-rule bg-bg-sunken hover:bg-surface text-ink-muted hover:text-ink transition-colors flex items-center justify-center focus:outline-2 focus:outline-accent shadow-none active:scale-95"
+            className="relative h-10 w-10 rounded-xl border border-rule/80 bg-white/70 hover:bg-white text-ink-muted hover:text-forest transition-colors flex items-center justify-center focus:outline-2 focus:outline-accent shadow-none active:scale-95"
             title={language === 'OR' ? 'ସୂଚନା ଏବଂ ସତର୍କତା କେନ୍ଦ୍ର' : 'Unified Value-Chain Notifications'}
             aria-label="Open notifications"
           >
@@ -398,7 +398,7 @@ export const TopBar: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="h-[40px] w-[40px] rounded-[4px] border border-rule bg-bg-sunken hover:bg-surface text-ink hover:text-accent transition-all flex items-center justify-center focus:outline-2 focus:outline-accent shadow-none active:scale-95"
+            className="h-10 w-10 rounded-xl border border-rule/80 bg-white/70 hover:bg-white text-ink hover:text-forest transition-all flex items-center justify-center focus:outline-2 focus:outline-accent shadow-none active:scale-95"
             aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           >
             {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -408,7 +408,7 @@ export const TopBar: React.FC = () => {
 
       {/* Mobile Slide-Down Navigation Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-rule bg-surface px-4 py-4 space-y-3.5 shadow-md animate-in fade-in duration-150">
+        <div className="md:hidden border-t border-rule/70 bg-warm-white px-4 py-4 space-y-3.5 shadow-elevated animate-in fade-in duration-150">
           {/* Quick Home and Suite Launcher Buttons */}
           <div className="grid grid-cols-2 gap-2 text-xs font-sans">
             <Link
@@ -524,7 +524,7 @@ export const TopBar: React.FC = () => {
           <div className="flex items-center justify-between pt-2 border-t border-rule">
             <div className="flex items-center gap-2">
               <span className="text-xs font-sans text-ink-muted">Language:</span>
-              <div className="flex items-center border border-rule rounded-[4px] overflow-hidden bg-bg-sunken">
+              <div className="flex items-center border border-rule/80 rounded-lg overflow-hidden bg-white/60">
                 <button
                   type="button"
                   onClick={() => setLanguage('EN')}
@@ -575,12 +575,12 @@ export const TopBar: React.FC = () => {
 
       {/* Persistent 32px Banner (Offline Signal / Prototype Disclaimer) */}
       <div className={cn(
-        "h-[32px] w-full border-t border-rule flex items-center justify-center px-4 text-center transition-colors",
-        offlineState ? "bg-warning/10 text-warning border-warning/40 font-semibold" : "bg-bg-sunken text-ink-muted"
+        "h-[28px] w-full border-t border-rule/60 flex items-center justify-center px-4 text-center transition-colors",
+        offlineState ? "bg-warning/10 text-warning border-warning/40 font-semibold" : "bg-bg-sunken/60 text-ink-muted"
       )}>
         <span className={cn(
-          "text-[12px] uppercase tracking-[0.06em] font-medium font-mono truncate",
-          language === 'OR' && "font-odia tracking-normal text-[13px]"
+          "text-[10.5px] uppercase tracking-[0.08em] font-medium font-mono truncate",
+          language === 'OR' && "font-odia tracking-normal text-[12px]"
         )}>
           {offlineState
             ? (language === 'OR'

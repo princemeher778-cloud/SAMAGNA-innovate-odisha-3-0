@@ -34,7 +34,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const showOrgContext = isInstitutional || isCommercial || isCollection || isInventory;
 
   return (
-    <div className="min-h-screen bg-bg text-ink flex flex-col antialiased">
+    <div className="app-canvas min-h-screen bg-bg text-ink flex flex-col antialiased">
       {/* Optional Script Teleprompter bar for ?demo=1&script=1 */}
       <ScriptMarkerOverlay />
 
@@ -58,7 +58,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         /* 2. Operational Desks: High-density tabular sidebar layout */
         <div className="flex-1 flex flex-col md:flex-row">
           <ManagerSidebar role={isCollection ? 'collection_manager' : 'inventory_manager'} />
-          <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+          <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8 overflow-y-auto">
             <div className="max-w-[1300px] mx-auto w-full">
               {children}
             </div>

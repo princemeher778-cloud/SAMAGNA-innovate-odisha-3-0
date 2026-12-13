@@ -53,6 +53,22 @@ cloudflared.exe
 # IDE settings
 .vscode/
 
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Presentation & submission files
+*.pptx
+*.ppt
+SAMAGNA_PRESENTATION.pdf
+SAMAGNA_OFFICIAL_SUBMISSION.pdf
+SLIDE_BLUEPRINT.md
+presentation-assets/
+scripts/build-presentation.py
+scripts/capture-presentation-assets.mjs
+scripts/fill-official-template.py
+
 # Build & generator artifacts
 scripts/presentation_slides.html
 .vercel

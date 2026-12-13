@@ -15,7 +15,7 @@ export const SectionLabel: React.FC<SectionLabelProps> = ({
   return (
     <Component
       className={cn(
-        'text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted select-none leading-none',
+        'text-[11px] font-semibold uppercase tracking-[0.08em] text-forest/80 select-none leading-none',
         className
       )}
       {...props}

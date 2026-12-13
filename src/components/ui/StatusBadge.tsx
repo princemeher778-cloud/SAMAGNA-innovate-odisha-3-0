@@ -36,55 +36,55 @@ export interface StatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement> 
 const variantConfig: Record<StatusVariant, { symbol: string; classes: string }> = {
   success: {
     symbol: '●',
-    classes: 'border-success/40 border-l-2 border-l-success bg-success/8 text-success',
+    classes: 'border-success/25 bg-success/10 text-success',
   },
   verified: {
     symbol: '●',
-    classes: 'border-success/40 border-l-2 border-l-success bg-success/8 text-success',
+    classes: 'border-success/25 bg-success/10 text-success',
   },
   warning: {
     symbol: '◆',
-    classes: 'border-warning/40 border-l-2 border-l-warning bg-warning/8 text-warning',
+    classes: 'border-warning/25 bg-warning/10 text-warning',
   },
   pending: {
     symbol: '◆',
-    classes: 'border-warning/40 border-l-2 border-l-warning bg-warning/8 text-warning',
+    classes: 'border-warning/25 bg-warning/10 text-warning',
   },
   danger: {
     symbol: '▲',
-    classes: 'border-danger/40 border-l-2 border-l-danger bg-danger/8 text-danger',
+    classes: 'border-danger/25 bg-danger/10 text-danger',
   },
   rejected: {
     symbol: '▲',
-    classes: 'border-danger/40 border-l-2 border-l-danger bg-danger/8 text-danger',
+    classes: 'border-danger/25 bg-danger/10 text-danger',
   },
   failed: {
     symbol: '▲',
-    classes: 'border-danger/40 border-l-2 border-l-danger bg-danger/8 text-danger',
+    classes: 'border-danger/25 bg-danger/10 text-danger',
   },
   attention: {
     symbol: '▲',
-    classes: 'border-danger/40 border-l-2 border-l-danger bg-danger/8 text-danger',
+    classes: 'border-danger/25 bg-danger/10 text-danger',
   },
   info: {
     symbol: '■',
-    classes: 'border-info/40 border-l-2 border-l-info bg-info/8 text-info',
+    classes: 'border-info/25 bg-info/10 text-info',
   },
   submitted: {
     symbol: '■',
-    classes: 'border-info/40 border-l-2 border-l-info bg-info/8 text-info',
+    classes: 'border-info/25 bg-info/10 text-info',
   },
   neutral: {
     symbol: '○',
-    classes: 'border-rule border-l-2 border-l-ink-muted bg-bg-sunken text-ink-muted',
+    classes: 'border-rule bg-bg-sunken/80 text-ink-muted',
   },
   draft: {
     symbol: '○',
-    classes: 'border-rule border-l-2 border-l-ink-muted bg-bg-sunken text-ink-muted',
+    classes: 'border-rule bg-bg-sunken/80 text-ink-muted',
   },
   accent: {
     symbol: '★',
-    classes: 'border-accent/40 border-l-2 border-l-accent bg-accent/8 text-accent',
+    classes: 'border-accent/25 bg-accent/10 text-accent',
   },
 };
 
@@ -99,7 +99,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[2px] border text-[11px] font-mono font-semibold uppercase tracking-[0.04em] whitespace-nowrap select-none leading-none motion-badge-crossfade',
+        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10.5px] font-sans font-semibold uppercase tracking-[0.05em] whitespace-nowrap select-none leading-none motion-badge-crossfade',
         config.classes,
         className
       )}

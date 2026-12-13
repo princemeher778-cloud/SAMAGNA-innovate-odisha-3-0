@@ -3,11 +3,24 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, Lock, User, ArrowRight, AlertCircle } from 'lucide-react';
+import Image from 'next/image';
+import {
+  ShieldCheck,
+  Lock,
+  User,
+  ArrowRight,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Leaf,
+  BadgeCheck,
+  Loader2,
+  ArrowLeft,
+  Sparkles,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { SamagnaLogo } from '@/components/ui/SamagnaLogo';
 import { getSafeRedirectDestination } from '@/lib/authRedirect';
-
 
 interface TestPersona {
   username: string;
@@ -151,12 +164,42 @@ const TEST_PERSONAS: TestPersona[] = [
   },
 ];
 
+const CATEGORY_META = {
+  operations: {
+    label: 'Operations',
+    badge: 'border-forest/15 bg-forest/10 text-forest',
+    avatar: 'border-forest/15 bg-forest/10 text-forest',
+  },
+  marketplace: {
+    label: 'Marketplace',
+    badge: 'border-terracotta/20 bg-terracotta/10 text-terracotta-deep',
+    avatar: 'border-terracotta/20 bg-terracotta/10 text-terracotta-deep',
+  },
+  public: {
+    label: 'Public',
+    badge: 'border-info/20 bg-info/10 text-info',
+    avatar: 'border-info/20 bg-info/10 text-info',
+  },
+} as const;
+
+function getInitials(name: string) {
+  return name
+    .replace(/\(.*?\)/g, '')
+    .split(' ')
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export default function LoginPage() {
   const router = useRouter();
 
   // Prototype Evaluation: Demo personas and default credentials are permanently visible
   const [username, setUsername] = useState('patnaik.dpo');
   const [password, setPassword] = useState('Test@Pass123');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
@@ -224,242 +267,364 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFAF2] flex flex-col justify-between p-4 sm:p-6 text-ink selection:bg-accent selection:text-white font-sans antialiased">
-      {/* Top Ledger Header */}
-      <header className="max-w-2xl w-full mx-auto pt-4 flex items-center justify-between border-b border-rule pb-3">
-        <Link href="/" className="flex items-center gap-2 focus:outline-2 focus:outline-accent">
-          <SamagnaLogo variant="forest" size="md" showTagline />
-        </Link>
-        <div className="text-right flex items-center gap-2">
-          <span className="text-[11px] font-sans font-semibold px-2.5 py-1 rounded-[3px] bg-bg-sunken border border-rule text-ink-muted">
-            PORTAL v2.0
+    <div className="min-h-screen bg-[#F8F2E7] text-ink selection:bg-accent selection:text-white font-sans antialiased lg:grid lg:grid-cols-[1.02fr_1fr]">
+      {/* ---------------------------------------------------------------
+          BRAND PANEL — desktop only
+      ---------------------------------------------------------------- */}
+      <aside className="relative hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col justify-between overflow-hidden bg-canopy-deep px-10 py-9 xl:px-14 xl:py-12 text-warm-white">
+        <Image
+          src="/images/hero-sal-canopy.jpg"
+          alt="Dense sal forest canopy in Odisha"
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover object-center opacity-35"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(165deg, rgba(13,23,10,0.72) 0%, rgba(21,36,16,0.86) 52%, rgba(13,23,10,0.97) 100%)',
+          }}
+        />
+        <div className="absolute -left-20 top-1/3 h-72 w-72 rounded-full bg-terracotta/10 blur-3xl" aria-hidden="true" />
+
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <Link href="/" className="focus:outline-2 focus:outline-terracotta rounded-lg">
+            <SamagnaLogo variant="dark" size="md" showTagline />
+          </Link>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-cream/90 backdrop-blur-sm">
+            <ShieldCheck size={12} className="text-terracotta" />
+            Government-grade pilot
           </span>
+        </div>
+
+        <div className="relative z-10 max-w-lg">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-cream/80">
+            <Leaf size={12} className="text-terracotta" />
+            Odisha MFP value chain
+          </span>
+          <h2 className="mt-5 font-serif text-[2.65rem] xl:text-[3.15rem] font-normal leading-[1.06] tracking-[-0.025em] text-warm-white text-balance">
+            A token of trust, from the forest floor to the market.
+          </h2>
+          <p className="mt-5 max-w-md text-[13.5px] leading-relaxed text-cream/75">
+            One verified ledger for tribal gatherers, collection centres, depôts, processors and buyers —
+            with statutory MSP protection at every handover.
+          </p>
+
+          <ul className="mt-7 space-y-3">
+            {[
+              { icon: BadgeCheck, title: 'Direct benefit transfer', copy: '100% MSP reaches the primary collector, zero deductions.' },
+              { icon: ShieldCheck, title: 'Traceable custody', copy: 'QR-tagged sacks and signed weighment receipts end to end.' },
+              { icon: Sparkles, title: 'Offline-first field tools', copy: 'Records sync automatically when the network returns.' },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.title} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-terracotta">
+                    <Icon size={15} />
+                  </span>
+                  <div>
+                    <p className="text-[12.5px] font-semibold text-warm-white">{item.title}</p>
+                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-cream/70">{item.copy}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="relative z-10">
+          <div className="grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+            {[
+              { value: '1.4M+', label: 'Gatherers' },
+              { value: '17', label: 'MFP species' },
+              { value: '100%', label: 'MSP payout' },
+            ].map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="font-serif text-xl xl:text-2xl text-warm-white">{stat.value}</p>
+                <p className="mt-0.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-cream/70">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-[10px] leading-relaxed text-cream/65">
+            Independent demonstrator · Rates, payouts and identity checks are simulated for evaluation.
+          </p>
+        </div>
+      </aside>
+
+      {/* ---------------------------------------------------------------
+          AUTHENTICATION PANEL
+      ---------------------------------------------------------------- */}
+      <main className="relative flex min-h-screen flex-col">
+        {/* Mobile / compact header */}
+        <header className="flex items-center justify-between gap-3 border-b border-rule/60 bg-warm-white/70 px-4 py-3 backdrop-blur-md sm:px-6 lg:hidden">
+          <Link href="/" className="rounded-lg focus:outline-2 focus:outline-accent">
+            <SamagnaLogo variant="forest" size="sm" showTagline />
+          </Link>
           <Link
             href="/"
-            className="text-[11px] font-sans font-medium text-accent hover:underline hidden sm:inline"
+            className="inline-flex items-center gap-1.5 rounded-full border border-rule/80 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-forest transition-colors hover:bg-white"
           >
-            ← Public Homepage
+            <ArrowLeft size={12} />
+            Home
           </Link>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Authentication Card */}
-      <main className="max-w-2xl w-full mx-auto my-auto py-6 sm:py-8">
-        <div className="border border-rule rounded-[6px] bg-surface p-5 sm:p-8 shadow-sm space-y-6">
-          <div>
-            <div className="flex items-center gap-1.5 text-accent text-[12px] font-sans font-semibold tracking-wide uppercase">
-              <ShieldCheck size={16} /> Certified Access Gateway
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-heading font-bold text-ink mt-1">
+        <div className="mx-auto flex w-full max-w-[590px] flex-1 flex-col px-4 pb-4 pt-7 sm:px-7 sm:pt-9 lg:px-10 lg:pt-10">
+          <div className="hidden items-center justify-between lg:flex">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-forest/5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-forest">
+              <ShieldCheck size={12} />
+              Certified access gateway
+            </span>
+            <span className="text-[11px] font-medium text-ink-muted">
+              Portal <span className="text-forest">v2.0</span>
+            </span>
+          </div>
+
+          <div className="mt-5 lg:mt-7">
+            <h1 className="font-serif text-[2rem] leading-[1.1] tracking-[-0.02em] text-ink sm:text-[2.4rem]">
               Ledger Sign In
-            </h2>
-            <p className="text-xs sm:text-sm text-ink-muted mt-1 leading-relaxed">
-              Enter personnel credentials or select any of the 12 authentic platform personas below for 1-click evaluation.
+            </h1>
+            <p className="mt-2 max-w-md text-[13px] leading-relaxed text-ink-muted">
+              Enter personnel credentials, or pick any of the 12 verified platform personas below for
+              one-click evaluation.
             </p>
           </div>
 
           {infoMessage && (
-            <div className="p-3 border border-accent/30 rounded-[4px] bg-accent/5 flex items-start gap-2.5 text-accent">
-              <ShieldCheck size={16} className="shrink-0 mt-0.5" />
-              <p className="text-xs font-sans leading-tight">{infoMessage}</p>
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-forest/20 bg-forest/5 p-3.5 text-forest">
+              <ShieldCheck size={16} className="mt-0.5 shrink-0" />
+              <p className="text-[12px] font-medium leading-relaxed">{infoMessage}</p>
             </div>
           )}
 
           {errorMessage && (
-            <div className="p-3 border border-danger/30 rounded-[4px] bg-danger/5 flex items-start gap-2.5 text-danger">
-              <AlertCircle size={16} className="shrink-0 mt-0.5" />
-              <p className="text-xs font-sans leading-tight">{errorMessage}</p>
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger/5 p-3.5 text-danger">
+              <AlertCircle size={16} className="mt-0.5 shrink-0" />
+              <p className="text-[12px] font-medium leading-relaxed">{errorMessage}</p>
             </div>
           )}
 
-          {/* Standard Login Form */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleLogin();
-            }}
-            className="space-y-4"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="login-username" className="text-xs font-semibold text-ink block mb-1">
-                  Username / କର୍ମଚାରୀ ନାମ
-                </label>
-                <div className="relative">
-                  <input
-                    id="login-username"
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                    placeholder="e.g. patnaik.dpo"
-                    className="w-full h-[42px] px-3 pl-9 text-sm font-sans border border-rule rounded-[4px] bg-surface text-ink focus:outline-none focus:border-accent"
-                  />
-                  <User size={15} className="absolute left-3 top-3 text-ink-muted" />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="login-password" className="text-xs font-semibold text-ink block mb-1">
-                  Password / ପାସୱାର୍ଡ
-                </label>
-                <div className="relative">
-                  <input
-                    id="login-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="w-full h-[42px] px-3 pl-9 text-sm font-sans border border-rule rounded-[4px] bg-surface text-ink focus:outline-none focus:border-accent"
-                  />
-                  <Lock size={15} className="absolute left-3 top-3 text-ink-muted" />
-                </div>
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={loading}
-              className="w-full h-[44px] text-xs sm:text-sm font-sans font-semibold flex items-center justify-center gap-2 rounded-[4px]"
+          {/* Credential card */}
+          <div className="mt-6 rounded-2xl border border-rule/70 bg-white/85 p-4 shadow-soft backdrop-blur sm:p-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleLogin();
+              }}
+              className="space-y-4"
             >
-              <span>{loading ? 'Authenticating...' : 'Sign In to Ledger'}</span>
-              <ArrowRight size={16} />
-            </Button>
-          </form>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="login-username" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted">
+                    Username <span className="font-odia normal-case tracking-normal text-ink-subtle">/ କର୍ମଚାରୀ ନାମ</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="login-username"
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      required
+                      autoComplete="username"
+                      placeholder="e.g. patnaik.dpo"
+                      className="h-12 w-full rounded-xl border border-rule bg-white pl-10 pr-3 text-[13.5px] font-medium text-ink shadow-none transition-all placeholder:text-ink-subtle hover:border-forest/30 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10"
+                    />
+                    <User size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
+                  </div>
+                </div>
 
-          {/* 12 Platform Personas Demo Selector (All Personas Available with 1-Click Login) */}
+                <div>
+                  <label htmlFor="login-password" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-muted">
+                    Password <span className="font-odia normal-case tracking-normal text-ink-subtle">/ ପାସୱାର୍ଡ</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      autoComplete="current-password"
+                      className="h-12 w-full rounded-xl border border-rule bg-white pl-10 pr-11 text-[13.5px] font-medium text-ink shadow-none transition-all placeholder:text-ink-subtle hover:border-forest/30 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10"
+                    />
+                    <Lock size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-cream/60 hover:text-forest focus:outline-2 focus:outline-accent"
+                    >
+                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={loading}
+                className="w-full"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>Authenticating...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign In to Ledger</span>
+                    <ArrowRight size={16} />
+                  </>
+                )}
+              </Button>
+
+              <p className="flex items-center justify-center gap-1.5 text-center text-[10.5px] text-ink-subtle">
+                <ShieldCheck size={11} className="text-success" />
+                Demo credentials are pre-filled. No live government data is used.
+              </p>
+            </form>
+          </div>
+
+          {/* Persona drawer */}
           {showDemoPersonas && (
-            <div className="pt-5 border-t border-rule space-y-3.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-sans uppercase font-bold text-ink tracking-wide">
-                    1-Click Evaluator Personas (12 Total)
-                  </span>
-                  <span className="px-2 py-0.5 rounded-[3px] bg-accent/10 text-accent font-sans text-[11px] font-semibold">
-                    Test@Pass123
-                  </span>
+            <div className="mt-7 sm:mt-8">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-terracotta">
+                    Evaluator access
+                  </p>
+                  <h2 className="mt-1 font-serif text-[1.35rem] leading-tight text-ink">
+                    One-click personas
+                    <span className="ml-2 inline-flex items-center rounded-full border border-rule/70 bg-white/70 px-2 py-0.5 align-middle text-[10px] font-sans font-semibold text-forest">
+                      12 total
+                    </span>
+                  </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowPersonaDrawer(!showPersonaDrawer)}
-                  className="text-xs font-sans text-accent hover:underline font-semibold text-left sm:text-right"
+                  className="shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold text-forest transition-colors hover:bg-forest/5"
                   aria-expanded={showPersonaDrawer}
                 >
-                  {showPersonaDrawer ? 'Collapse Personas ↑' : 'Show All 12 Personas ↓'}
+                  {showPersonaDrawer ? 'Hide ↑' : 'Show ↓'}
                 </button>
               </div>
 
               {showPersonaDrawer && (
-                <div className="space-y-3 animate-in fade-in duration-150">
-                  {/* Category Filter Pills */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-sans">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCategory('all')}
-                      className={`px-3 py-1 rounded-[4px] font-medium transition-colors whitespace-nowrap ${
-                        selectedCategory === 'all'
-                          ? 'bg-ink text-white font-semibold'
-                          : 'bg-bg-sunken text-ink-muted hover:bg-rule/40 hover:text-ink'
-                      }`}
-                    >
-                      All Roles (12)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCategory('operations')}
-                      className={`px-3 py-1 rounded-[4px] font-medium transition-colors whitespace-nowrap ${
-                        selectedCategory === 'operations'
-                          ? 'bg-[#2D4F1E] text-white font-semibold'
-                          : 'bg-bg-sunken text-ink-muted hover:bg-rule/40 hover:text-ink'
-                      }`}
-                    >
-                      Operations B2G (6)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCategory('marketplace')}
-                      className={`px-3 py-1 rounded-[4px] font-medium transition-colors whitespace-nowrap ${
-                        selectedCategory === 'marketplace'
-                          ? 'bg-[#E27D60] text-white font-semibold'
-                          : 'bg-bg-sunken text-ink-muted hover:bg-rule/40 hover:text-ink'
-                      }`}
-                    >
-                      Marketplace B2B (4)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCategory('public')}
-                      className={`px-3 py-1 rounded-[4px] font-medium transition-colors whitespace-nowrap ${
-                        selectedCategory === 'public'
-                          ? 'bg-accent text-white font-semibold'
-                          : 'bg-bg-sunken text-ink-muted hover:bg-rule/40 hover:text-ink'
-                      }`}
-                    >
-                      Public Surfaces (2)
-                    </button>
+                <div className="mt-4 animate-in fade-in duration-150">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    {(
+                      [
+                        { key: 'all', label: 'All Roles', count: 12 },
+                        { key: 'operations', label: 'Operations', count: 6 },
+                        { key: 'marketplace', label: 'Marketplace', count: 4 },
+                        { key: 'public', label: 'Public', count: 2 },
+                      ] as const
+                    ).map((filter) => {
+                      const active = selectedCategory === filter.key;
+                      return (
+                        <button
+                          key={filter.key}
+                          type="button"
+                          onClick={() => setSelectedCategory(filter.key)}
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all ${
+                            active
+                              ? 'border-forest bg-forest text-white shadow-subtle'
+                              : 'border-rule/80 bg-white/70 text-ink-muted hover:border-forest/30 hover:text-forest'
+                          }`}
+                        >
+                          {filter.label}
+                          <span className={`text-[9.5px] font-bold ${active ? 'text-cream/70' : 'text-ink-subtle'}`}>
+                            {filter.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                    <span className="ml-auto hidden shrink-0 items-center gap-1 rounded-full bg-bg-sunken/70 px-2.5 py-1 text-[10px] font-mono text-ink-muted xl:inline-flex">
+                      Test@Pass123
+                    </span>
                   </div>
 
-                  {/* Responsive Grid of Personas */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
-                    {filteredPersonas.map((p) => (
-                      <button
-                        key={p.username}
-                        type="button"
-                        onClick={() => {
-                          if (p.isPublic) {
-                            router.push(p.destination);
-                          } else {
-                            setUsername(p.username);
-                            setPassword('Test@Pass123');
-                            handleLogin(p.username, 'Test@Pass123', p.destination);
-                          }
-                        }}
-                        className="w-full text-left p-3 rounded-[4px] border border-rule hover:border-accent bg-bg-sunken hover:bg-surface transition-all flex flex-col justify-between group shadow-2xs hover:shadow-xs min-h-[72px]"
-                      >
-                        <div className="flex items-start justify-between gap-1.5 w-full">
-                          <div>
-                            <div className="text-xs font-semibold text-ink group-hover:text-accent flex items-center gap-1.5">
-                              <span>{p.name}</span>
-                            </div>
-                            <div className="text-[11px] font-sans text-ink-muted mt-0.5">
-                              {p.roleOdia} · <span className="font-mono text-[10px] text-ink-subtle">{p.username}</span>
+                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {filteredPersonas.map((p) => {
+                      const meta = CATEGORY_META[p.category];
+                      return (
+                        <button
+                          key={p.username}
+                          type="button"
+                          onClick={() => {
+                            if (p.isPublic) {
+                              router.push(p.destination);
+                            } else {
+                              setUsername(p.username);
+                              setPassword('Test@Pass123');
+                              handleLogin(p.username, 'Test@Pass123', p.destination);
+                            }
+                          }}
+                          className="group relative flex w-full flex-col rounded-xl border border-rule/70 bg-white/80 p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-forest/25 hover:bg-white hover:shadow-lift focus:outline-2 focus:outline-accent focus:outline-offset-1"
+                          title={`${p.name} · @${p.username}`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-[10px] font-bold ${meta.avatar}`}>
+                              {getInitials(p.name)}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <span
+                                className="block truncate text-[12.5px] font-semibold text-ink transition-colors group-hover:text-forest"
+                                title={p.name}
+                              >
+                                {p.name}
+                              </span>
+                              <div className="mt-1 flex items-center gap-1.5 overflow-hidden">
+                                <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-semibold ${meta.badge}`}>
+                                  {p.badge}
+                                </span>
+                                <span className="truncate font-odia text-[10px] leading-none text-ink-muted">{p.roleOdia}</span>
+                              </div>
                             </div>
                           </div>
-                          <span className={`px-2 py-0.5 rounded-[3px] text-[10px] font-semibold whitespace-nowrap ${
-                            p.category === 'operations'
-                              ? 'bg-[#2D4F1E]/10 text-[#2D4F1E]'
-                              : p.category === 'marketplace'
-                              ? 'bg-[#E27D60]/10 text-[#B84E34]'
-                              : 'bg-accent/10 text-accent'
-                          }`}>
-                            {p.badge}
-                          </span>
-                        </div>
 
-                        <div className="mt-2 pt-1.5 border-t border-rule/50 flex items-center justify-between text-[11px] text-ink-muted w-full">
-                          <span className="truncate pr-1">{p.description}</span>
-                          <span className="text-accent font-semibold group-hover:translate-x-0.5 transition-transform shrink-0">
-                            Launch →
+                          <p className="mt-2.5 line-clamp-2 text-[11px] leading-relaxed text-ink-muted">
+                            {p.description}
+                          </p>
+
+                          <span className="mt-2.5 flex items-center justify-between border-t border-rule/50 pt-2 text-[10.5px] font-semibold text-forest">
+                            <span className="inline-flex items-center gap-1">
+                              {p.category === 'operations' ? 'Launch workspace' : p.category === 'marketplace' ? 'Launch trade desk' : 'Open surface'}
+                            </span>
+                            <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
                           </span>
-                        </div>
-                      </button>
-                    ))}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
             </div>
           )}
+
+          {/* Footer */}
+          <footer className="mt-auto pt-8 text-center">
+            <p className="text-[11px] font-semibold text-ink">
+              Tribal Development Co-operative Corporation of Odisha (COOP)
+            </p>
+            <p className="mt-1 text-[10px] text-ink-subtle">
+              MSP Scheme Traceability Infrastructure · Forest District
+            </p>
+            <Link
+              href="/"
+              className="mt-3 inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-forest transition-colors hover:text-forest-hover"
+            >
+              <ArrowLeft size={11} />
+              Return to public homepage
+            </Link>
+          </footer>
         </div>
       </main>
-
-      {/* Footer colophon */}
-      <footer className="max-w-2xl w-full mx-auto text-center py-4 border-t border-rule text-xs font-sans text-ink-muted">
-        <p className="font-semibold text-ink">Tribal Development Co-operative Corporation of Odisha (COOP)</p>
-        <p className="mt-0.5 text-[11px] text-ink-subtle">
-          MSP Scheme Traceability Infrastructure · Forest District
-        </p>
-      </footer>
     </div>
   );
 }
